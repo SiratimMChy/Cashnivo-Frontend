@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useContext } from 'react';
 import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { FileText, FileSpreadsheet } from 'lucide-react';
+import { AuthContext } from '../../Provider/AuthProvider';
 
 const ExportTransactions = ({ transactions, filter }) => {
+    const { fmt } = useContext(AuthContext);
     const generatePDF = () => {
         const doc = new jsPDF();
         
@@ -26,7 +28,7 @@ const ExportTransactions = ({ transactions, filter }) => {
                 t.category || '',
                 t.description || '',
                 t.type || '',
-                `$${t.amount}`
+                fmt(t.amount)
             ];
             tableRows.push(rowData);
         });

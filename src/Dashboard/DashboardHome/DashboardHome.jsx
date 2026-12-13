@@ -9,7 +9,7 @@ import RecentTransactions from "./components/RecentTransactions";
 import { FaStar, FaThumbsUp, FaChartLine } from "react-icons/fa";
 
 const DashboardHome = () => {
-    const { user } = useContext(AuthContext);
+    const { user, fmt, fmtCompact } = useContext(AuthContext);
     const [transactions, setTransactions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [stats, setStats] = useState({
@@ -115,8 +115,6 @@ const DashboardHome = () => {
         return () => controller.abort();
     }, [user?.email]);
 
-    const fmt = amt => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amt);
-    const fmtCompact = amt => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(amt);
     const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
     const SkeletonCard = () => (

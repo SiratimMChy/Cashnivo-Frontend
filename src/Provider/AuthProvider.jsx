@@ -5,6 +5,7 @@ import auth from '../firebase/firebase.config';
 import { useEffect } from 'react';
 import { ToastContainer } from 'react-toastify';
 import axiosInstance from '../api/axiosInstance';
+import { formatCurrency } from '../utils/formatCurrency';
 
 export const AuthContext = createContext(null);
 
@@ -12,6 +13,15 @@ const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
     const [role, setRole] = useState(null);
+    const [currency, setCurrencyState] = useState(() => localStorage.getItem('currency') || 'USD');
+
+    const setCurrency = (code) => {
+        setCurrencyState(code);
+        localStorage.setItem('currency', code);
+    };
+
+    const fmt = (amt) => formatCurrency(amt, currency);
+    const fmtCompact = (amt) => formatCurrency(amt, currency, { compact: true });
 
     const createUser = (email, password) => {
         setLoading(true);
@@ -63,7 +73,11 @@ const AuthProvider = ({ children }) => {
         logOut,
         handleSignupWithGoogle,
         role,
-        setUser
+        setUser,
+        currency,
+        setCurrency,
+        fmt,
+        fmtCompact
     }
 
     return (

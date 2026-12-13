@@ -5,9 +5,10 @@ import auth from "../firebase/firebase.config";
 import { toast } from "react-toastify";
 import axios from "axios";
 import axiosInstance from "../api/axiosInstance";
+import { CURRENCIES } from "../utils/formatCurrency";
 
 const Profile = () => {
-  const { user, setUser } = useContext(AuthContext);
+  const { user, setUser, currency, setCurrency } = useContext(AuthContext);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.displayName || "");
   const [photoFile, setPhotoFile] = useState(null);
@@ -154,12 +155,39 @@ const Profile = () => {
               </div>
             </form>
           ) : (
-            <button
-              onClick={() => setEditing(true)}
-              className="btn bg-linear-to-r from-blue-600 to-cyan-600 text-white w-full border-none rounded-lg"
-            >
-              Edit Profile
-            </button>
+            <>
+              <button
+                onClick={() => setEditing(true)}
+                className="btn bg-linear-to-r from-blue-600 to-cyan-600 text-white w-full border-none rounded-lg"
+              >
+                Edit Profile
+              </button>
+
+              <div className="pt-4 border-t border-base-content/10">
+                <p className="text-xs uppercase tracking-widest text-base-content/50 font-bold mb-3">
+                  Preferences
+                </p>
+                <div className="flex items-center justify-between gap-4 bg-base-100 border border-base-content/10 rounded-lg p-3.5">
+                  <div>
+                    <p className="text-sm font-semibold text-base-content">Display Currency</p>
+                    <p className="text-xs text-base-content/60">Used across dashboard, charts & exports</p>
+                  </div>
+                  <select
+                    value={currency}
+                    onChange={(e) => {
+                      setCurrency(e.target.value);
+                      toast.success(`Currency updated to ${e.target.value}`);
+                    }}
+                    className="select select-sm select-bordered bg-base-200 text-base-content font-semibold focus:outline-none focus:border-blue-500"
+                    aria-label="Display currency"
+                  >
+                    {CURRENCIES.map(c => (
+                      <option key={c.code} value={c.code}>{c.label}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </>
           )}
         </div>
       </div>

@@ -6,7 +6,7 @@ import { AuthContext } from '../../Provider/AuthProvider';
 import { Plus, Trash2, Edit2, Target } from 'lucide-react';
 
 const Budgets = () => {
-    const { user } = useContext(AuthContext);
+    const { user, fmt } = useContext(AuthContext);
     const [budgets, setBudgets] = useState([]);
     const [transactions, setTransactions] = useState([]);
     const [categories, setCategories] = useState([]);
@@ -156,7 +156,7 @@ const Budgets = () => {
                             Cashnivo
                         </p>
                         <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">
-                            Budgets & Goals
+                            Monthly Budgets
                         </h1>
                         <p className="text-xs sm:text-base text-base-content/70 mt-1.5">
                             Set monthly limits for your expenses and track your progress.
@@ -212,10 +212,10 @@ const Budgets = () => {
 
                                     <div className="mt-4 mb-2 flex justify-between items-end">
                                         <div className="text-2xl font-extrabold text-base-content">
-                                            ${spent.toFixed(2)}
+                                            {fmt(spent)}
                                         </div>
                                         <div className="text-sm font-medium text-base-content/60">
-                                            of ${budget.amount.toFixed(2)}
+                                            of {fmt(budget.amount)}
                                         </div>
                                     </div>
 
@@ -232,8 +232,8 @@ const Budgets = () => {
                                         </span>
                                         <span className={isOver ? 'text-error' : 'text-success'}>
                                             {isOver 
-                                                ? `-$${(spent - budget.amount).toFixed(2)} Over` 
-                                                : `+$${(budget.amount - spent).toFixed(2)} Left`}
+                                                ? `-${fmt(spent - budget.amount)} Over` 
+                                                : `+${fmt(budget.amount - spent)} Left`}
                                         </span>
                                     </div>
                                 </div>

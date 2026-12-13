@@ -5,10 +5,11 @@ import { toast } from 'react-toastify';
 import { AuthContext } from '../../Provider/AuthProvider';
 import auth from '../../firebase/firebase.config';
 import { signOut } from 'firebase/auth';
+import { CURRENCIES } from '../../utils/formatCurrency';
 
 
 const Navbar = () => {
-    const { user } = useContext(AuthContext);
+    const { user, currency, setCurrency } = useContext(AuthContext);
     const navigate = useNavigate();
     const [isChecked, setIsChecked] = useState(() => {
         const savedTheme = localStorage.getItem("theme");
@@ -205,6 +206,31 @@ const Navbar = () => {
                                     </div>
                                 </li>
                                 <div className="divider my-1"></div>
+                                <li className="pointer-events-auto">
+                                    <div className="flex flex-col gap-2 px-2 py-2 hover:bg-transparent cursor-default">
+                                        <span className="text-xs font-semibold text-base-content/70">Currency</span>
+                                        <div className="grid grid-cols-4 gap-1 w-full">
+                                            {CURRENCIES.map(c => (
+                                                <button
+                                                    key={c.code}
+                                                    type="button"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        setCurrency(c.code);
+                                                    }}
+                                                    className={`py-1.5 text-xs font-bold rounded-lg border transition-all ${
+                                                        currency === c.code
+                                                            ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white border-transparent shadow-sm'
+                                                            : 'bg-base-200 text-base-content/70 border-base-content/10 hover:border-blue-400 hover:text-base-content'
+                                                    }`}
+                                                    title={c.label}
+                                                >
+                                                    {c.symbol} {c.code}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </li>
                                 <li>
                                     <button onClick={handleSignOut} className="text-base-content hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600 dark:hover:text-red-400 rounded-lg transition-colors duration-200 py-2.5">
                                         <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">

@@ -12,6 +12,7 @@ import Profile from "../Pages/Profile.jsx";
 import DashboardLayout from "../Dashboard/DashboardLayout/DashboardLayout.jsx";
 import Transactions from "../Dashboard/Transactions/Transactions.jsx";
 import Budgets from "../Dashboard/Budgets/Budgets.jsx";
+import SavingsGoals from "../Dashboard/Goals/SavingsGoals.jsx";
 import PrivateRoute from "./PrivateRoute.jsx";
 import ContactUs from "../Pages/ContactUs.jsx";
 import TermsConditions from "../Pages/TermsConditions.jsx";
@@ -89,6 +90,10 @@ const router = createBrowserRouter([
             {
                 path: 'budgets',
                 element: <Budgets />
+            },
+            {
+                path: 'goals',
+                element: <SavingsGoals />
             },
            
         ]

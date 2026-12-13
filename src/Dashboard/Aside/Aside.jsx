@@ -1,5 +1,5 @@
 import { signOut } from 'firebase/auth';
-import { LogOut, ChevronLeft, ChevronRight, X, Target, FolderOpen } from 'lucide-react';
+import { LogOut, ChevronLeft, ChevronRight, X, Target, FolderOpen, PiggyBank } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import auth from '../../firebase/firebase.config';
@@ -25,6 +25,7 @@ const Aside = () => {
         { to: '/dashboard/transactions', icon: <SiMoneygram className="w-5 h-5" />, label: 'Transactions' },
         { to: '/dashboard/categories', icon: <FolderOpen className="w-5 h-5" />, label: 'Categories' },
         { to: '/dashboard/budgets', icon: <Target className="w-5 h-5" />, label: 'Budgets' },
+        { to: '/dashboard/goals', icon: <PiggyBank className="w-5 h-5" />, label: 'Savings Goals' },
     ];
 
     const activeClass = 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-sm';

@@ -6,7 +6,7 @@ import { Link } from 'react-router';
 import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, BarChart, Bar, AreaChart, Area } from 'recharts';
 
 const DashboardPreview = () => {
-    const { user } = useContext(AuthContext);
+    const { user, fmt, fmtCompact } = useContext(AuthContext);
     const [stats, setStats] = useState(null);
     const [currentMonthStats, setCurrentMonthStats] = useState(null);
     const [monthlyData, setMonthlyData] = useState([]);
@@ -128,8 +128,7 @@ const DashboardPreview = () => {
         fetchStats();
     }, [user?.email]);
 
-    const fmt = amt => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amt);
-    const fmtAxis = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(v);
+    const fmtAxis = v => fmtCompact(v);
 
     if (!user) {
         return null;

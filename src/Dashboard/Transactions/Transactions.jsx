@@ -2,17 +2,19 @@ import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
-import { Trash2, Filter, TrendingUp, TrendingDown, Activity, Pencil, X } from 'lucide-react';
+import { Trash2, Filter, TrendingUp, TrendingDown, Activity, Pencil, X, Search, Calendar } from 'lucide-react';
 import { Link } from 'react-router';
 import Swal from 'sweetalert2';
 import ExportTransactions from './ExportTransactions';
 
 const Transactions = () => {
-    const { user } = useContext(AuthContext);
+    const { user, fmt } = useContext(AuthContext);
     const [transactions, setTransactions] = useState([]);
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filter, setFilter] = useState('all');
+    const [searchQuery, setSearchQuery] = useState('');
+    const [selectedMonth, setSelectedMonth] = useState('all');
     const [deletingId, setDeletingId] = useState(null);
     const [editingTx, setEditingTx] = useState(null);
     const [saving, setSaving] = useState(false);
@@ -37,12 +39,38 @@ const Transactions = () => {
             .finally(() => setLoading(false));
     }, [user?.email]);
 
-    const filtered = transactions.filter(t => filter === 'all' || t.type?.toLowerCase() === filter.toLowerCase());
+    const monthOptions = Array.from(
+        new Set(
+            transactions
+                .map(t => {
+                    const d = new Date(t.date);
+                    if (isNaN(d.getTime())) return null;
+                    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                })
+                .filter(Boolean)
+        )
+    ).sort((a, b) => b.localeCompare(a));
+
+    const fmtMonthLabel = (ym) => {
+        const [y, m] = ym.split('-');
+        return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    };
+
+    const filtered = transactions.filter(t => {
+        const matchesType = filter === 'all' || t.type?.toLowerCase() === filter.toLowerCase();
+        const d = new Date(t.date);
+        const ym = !isNaN(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` : '';
+        const matchesMonth = selectedMonth === 'all' || ym === selectedMonth;
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch = !q ||
+            (t.description || '').toLowerCase().includes(q) ||
+            (t.category || '').toLowerCase().includes(q);
+        return matchesType && matchesMonth && matchesSearch;
+    });
     const totalPages = Math.ceil(filtered.length / itemsPerPage);
     const paginatedData = filtered.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
     const categoryOptions = categories.filter(c => c.type?.toLowerCase() === editingTx?.type?.toLowerCase()).map(c => c.name);
 
-    const fmt = amt => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amt);
     const fmtDate = d => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
     const handleDelete = (id) => {
@@ -133,11 +161,15 @@ const Transactions = () => {
                             Cashnivo
                         </p>
                         <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Transactions</h1>
-                        <p className="mt-1.5 text-xs sm:text-base text-base-content/60 dark:text-base-content/50">{transactions.length} total records</p>
+                        <p className="mt-1.5 text-xs sm:text-base text-base-content/60 dark:text-base-content/50">
+                            {filtered.length === transactions.length
+                                ? `${transactions.length} total records`
+                                : `Showing ${filtered.length} of ${transactions.length} records`}
+                        </p>
                     </div>
 
                     <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
-                        <ExportTransactions transactions={transactions} filter={filter} />
+                        <ExportTransactions transactions={filtered} filter={filter} />
                         <div className="flex items-center gap-2 bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 rounded-xl px-3 py-2">
                             <Filter size={15} className="text-base-content/40 dark:text-base-content/50 shrink-0" />
                         <div className="dropdown dropdown-end">
@@ -154,6 +186,44 @@ const Transactions = () => {
                             </ul>
                         </div>
                         </div>
+                    </div>
+                </div>
+
+                {/* Search & Month Filter */}
+                <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="relative flex-1">
+                        <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base-content/40" />
+                        <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
+                            placeholder="Search by description or category..."
+                            className="input input-bordered w-full pl-10 pr-9 bg-base-200/60 dark:bg-base-200/40 border-base-content/10 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent text-sm"
+                        />
+                        {searchQuery && (
+                            <button
+                                type="button"
+                                onClick={() => { setSearchQuery(''); setCurrentPage(1); }}
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-base-content/40 hover:text-base-content"
+                                aria-label="Clear search"
+                            >
+                                <X size={15} />
+                            </button>
+                        )}
+                    </div>
+                    <div className="flex items-center gap-2 bg-base-200/60 dark:bg-base-200/40 border border-base-content/10 rounded-lg px-3">
+                        <Calendar size={15} className="text-base-content/40 shrink-0" />
+                        <select
+                            value={selectedMonth}
+                            onChange={(e) => { setSelectedMonth(e.target.value); setCurrentPage(1); }}
+                            className="select select-ghost select-sm bg-transparent focus:outline-none text-sm font-medium text-base-content"
+                            aria-label="Filter by month"
+                        >
+                            <option value="all">All Months</option>
+                            {monthOptions.map(ym => (
+                                <option key={ym} value={ym}>{fmtMonthLabel(ym)}</option>
+                            ))}
+                        </select>
                     </div>
                 </div>
 

@@ -1,9 +1,11 @@
 import { ArrowDownRight, ArrowUpRight, TrendingDown, TrendingUp, Wallet, Target } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
+import { AuthContext } from "../../../Provider/AuthProvider";
 import ExpenseBreakdownCard from "./ExpenseBreakdownCard";
 
 const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions }) => {
+    const { fmtCompact } = useContext(AuthContext);
     const savingsRate = stats.totalIncome > 0 ? Math.round((stats.balance / stats.totalIncome) * 100) : 0;
     const [isDark, setIsDark] = useState(false);
 
@@ -21,7 +23,7 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
         return () => observer.disconnect();
     }, []);
 
-    const fmtAxis = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(v);
+    const fmtAxis = v => fmtCompact(v);
 
     const COLORS = isDark
         ? ['#60a5fa', '#22d3ee', '#4ade80', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#2dd4bf']
