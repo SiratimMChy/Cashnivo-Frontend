@@ -5,40 +5,56 @@ import { toast } from 'react-toastify';
 import { AuthContext } from '../../Provider/AuthProvider';
 import { Plus, Trash2, Edit2, Target } from 'lucide-react';
 
+const calculateSpent = (transactions, categoryName) => {
+    const now = new Date();
+    return transactions
+        .filter(t => {
+            const txDate = new Date(t.date);
+            return t.category === categoryName &&
+                t.type === 'expense' &&
+                txDate.getMonth() === now.getMonth() &&
+                txDate.getFullYear() === now.getFullYear();
+        })
+        .reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+};
+
 const Budgets = () => {
     const { user, fmt } = useContext(AuthContext);
     const [budgets, setBudgets] = useState([]);
     const [transactions, setTransactions] = useState([]);
     const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [refreshKey, setRefreshKey] = useState(0);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [formData, setFormData] = useState({ category: '', amount: '' });
     const [editingId, setEditingId] = useState(null);
 
     useEffect(() => {
         if (!user?.email) return;
-        fetchData();
-    }, [user?.email]);
+        let isActive = true;
 
-    const fetchData = () => {
-        setLoading(true);
         const fetchBudgets = axiosInstance.get(`/budgets?email=${encodeURIComponent(user.email)}`).catch(() => ({ data: [] }));
         const fetchTx = axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`);
         const fetchCats = axiosInstance.get(`/categories?email=${encodeURIComponent(user.email)}`);
 
         Promise.all([fetchBudgets, fetchTx, fetchCats])
             .then(([budgetsRes, txRes, catRes]) => {
+                if (!isActive) return;
                 setBudgets(Array.isArray(budgetsRes.data) ? budgetsRes.data : []);
                 setTransactions(Array.isArray(txRes.data) ? txRes.data : []);
                 setCategories(Array.isArray(catRes.data) ? catRes.data : []);
                 setLoading(false);
             })
-            .catch(error => {
-                // console.error("Error fetching data:", error);
+            .catch(() => {
+                if (!isActive) return;
                 toast.error("Failed to load budgets data.");
                 setLoading(false);
             });
-    };
+
+        return () => {
+            isActive = false;
+        };
+    }, [user?.email, refreshKey]);
 
     const handleOpenModal = (budget = null) => {
         if (budget) {
@@ -73,9 +89,8 @@ const Budgets = () => {
                 toast.success('Budget created!');
             }
             setIsModalOpen(false);
-            fetchData();
-        } catch (error) {
-            // console.error(error);
+            setRefreshKey(prev => prev + 1);
+        } catch {
             toast.error('Failed to save budget.');
         }
     };
@@ -94,25 +109,12 @@ const Budgets = () => {
                 try {
                     await axiosInstance.delete(`/budgets/${id}`);
                     toast.success('Budget deleted!');
-                    fetchData();
-                } catch (error) {
+                    setRefreshKey(prev => prev + 1);
+                } catch {
                     toast.error('Failed to delete budget.');
                 }
             }
         });
-    };
-
-    const calculateSpent = (categoryName) => {
-        const now = new Date();
-        const currentMonthTx = transactions.filter(t => {
-            const txDate = new Date(t.date);
-            return t.category === categoryName && 
-                   t.type === 'expense' && 
-                   txDate.getMonth() === now.getMonth() && 
-                   txDate.getFullYear() === now.getFullYear();
-        });
-        
-        return currentMonthTx.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
     };
 
     useEffect(() => {
@@ -121,7 +123,7 @@ const Budgets = () => {
         let overBudgetCategories = [];
 
         budgets.forEach(budget => {
-            const spent = calculateSpent(budget.category);
+            const spent = calculateSpent(transactions, budget.category);
             if (spent > budget.amount) {
                 overBudgetCategories.push(budget.category);
             }
@@ -185,7 +187,7 @@ const Budgets = () => {
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {budgets.map(budget => {
-                            const spent = calculateSpent(budget.category);
+                            const spent = calculateSpent(transactions, budget.category);
                             const percent = Math.min((spent / budget.amount) * 100, 100);
                             const isOver = spent > budget.amount;
                             

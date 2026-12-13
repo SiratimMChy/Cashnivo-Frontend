@@ -66,8 +66,7 @@ const Profile = () => {
       toast.success("Profile updated successfully!");
       setEditing(false);
       setPhotoFile(null);
-    } catch (error) {
-      // console.error(error);
+    } catch {
       toast.error("Unable to update profile.");
     } finally {
       setSaving(false);

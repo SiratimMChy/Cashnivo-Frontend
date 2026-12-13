@@ -45,9 +45,8 @@ const AddTransaction = () => {
                     }));
                     setLoadingCategories(false);
                 })
-                .catch(err => {
+                .catch(() => {
                     if (!active) return;
-                    // console.error(err);
                     toast.error('Unable to load data.');
                     setLoadingCategories(false);
                 });
@@ -119,8 +118,7 @@ const AddTransaction = () => {
             await axiosInstance.post('/transactions', transaction);
             toast.success('Transaction saved successfully!');
             navigate("/dashboard/dashboardhome");
-        } catch (err) {
-            // console.error(err);
+        } catch {
             toast.error('Unable to save transaction.');
         }
     };

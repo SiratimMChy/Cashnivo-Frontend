@@ -1,5 +1,6 @@
 import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
+import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
 import { PiggyBank, Plus, Edit2, Trash2, CheckCircle2, Calendar, TrendingUp, Target } from 'lucide-react';
@@ -8,9 +9,10 @@ const GOAL_CATEGORIES = ['Emergency', 'Travel', 'Gadget', 'Education', 'Home', '
 
 const SavingsGoals = () => {
     const { user, fmt } = useContext(AuthContext);
-    const storageKey = user?.email ? `cashnivo_goals_${user.email}` : null;
 
     const [goals, setGoals] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [refreshKey, setRefreshKey] = useState(0);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingId, setEditingId] = useState(null);
     const [depositGoal, setDepositGoal] = useState(null);
@@ -24,21 +26,25 @@ const SavingsGoals = () => {
     });
 
     useEffect(() => {
-        if (!storageKey) return;
-        try {
-            const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
-            setGoals(Array.isArray(saved) ? saved : []);
-        } catch {
-            setGoals([]);
-        }
-    }, [storageKey]);
+        if (!user?.email) return;
+        let isActive = true;
 
-    const persistGoals = (nextGoals) => {
-        setGoals(nextGoals);
-        if (storageKey) {
-            localStorage.setItem(storageKey, JSON.stringify(nextGoals));
-        }
-    };
+        axiosInstance.get(`/goals?email=${encodeURIComponent(user.email)}`)
+            .then(res => {
+                if (!isActive) return;
+                setGoals(Array.isArray(res.data) ? res.data : []);
+                setLoading(false);
+            })
+            .catch(() => {
+                if (!isActive) return;
+                toast.error('Failed to load savings goals.');
+                setLoading(false);
+            });
+
+        return () => {
+            isActive = false;
+        };
+    }, [user?.email, refreshKey]);
 
     const handleOpenModal = (goal = null) => {
         if (goal) {
@@ -49,7 +55,7 @@ const SavingsGoals = () => {
                 savedAmount: String(goal.savedAmount),
                 deadline: goal.deadline || ''
             });
-            setEditingId(goal.id);
+            setEditingId(goal._id);
         } else {
             setFormData({
                 title: '',
@@ -63,7 +69,7 @@ const SavingsGoals = () => {
         setIsModalOpen(true);
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const title = formData.title.trim();
         const target = parseFloat(formData.targetAmount);
@@ -74,46 +80,57 @@ const SavingsGoals = () => {
             return;
         }
 
-        if (editingId) {
-            const updated = goals.map(g =>
-                g.id === editingId
-                    ? { ...g, title, category: formData.category, targetAmount: target, savedAmount: saved, deadline: formData.deadline }
-                    : g
-            );
-            persistGoals(updated);
-            toast.success('Savings goal updated!');
-        } else {
-            const newGoal = {
-                id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-                title,
-                category: formData.category,
-                targetAmount: target,
-                savedAmount: saved,
-                deadline: formData.deadline,
-                createdAt: new Date().toISOString()
-            };
-            persistGoals([newGoal, ...goals]);
-            toast.success('Savings goal created!');
+        const payload = {
+            email: user.email,
+            title,
+            category: formData.category,
+            targetAmount: target,
+            savedAmount: saved,
+            deadline: formData.deadline,
+        };
+
+        try {
+            if (editingId) {
+                await axiosInstance.put(`/goals/${editingId}`, payload);
+                toast.success('Savings goal updated!');
+            } else {
+                await axiosInstance.post('/goals', {
+                    ...payload,
+                    createdAt: new Date().toISOString()
+                });
+                toast.success('Savings goal created!');
+            }
+            setIsModalOpen(false);
+            setRefreshKey(prev => prev + 1);
+        } catch {
+            toast.error('Failed to save goal.');
         }
-        setIsModalOpen(false);
     };
 
-    const handleDeposit = (e) => {
+    const handleDeposit = async (e) => {
         e.preventDefault();
         const amt = parseFloat(depositAmount);
         if (isNaN(amt) || amt <= 0) {
             toast.error('Please enter a valid deposit amount.');
             return;
         }
-        const updated = goals.map(g =>
-            g.id === depositGoal.id
-                ? { ...g, savedAmount: g.savedAmount + amt }
-                : g
-        );
-        persistGoals(updated);
-        toast.success(`Added ${fmt(amt)} to ${depositGoal.title}!`);
-        setDepositGoal(null);
-        setDepositAmount('');
+
+        try {
+            await axiosInstance.put(`/goals/${depositGoal._id}`, {
+                title: depositGoal.title,
+                category: depositGoal.category,
+                targetAmount: depositGoal.targetAmount,
+                savedAmount: (depositGoal.savedAmount || 0) + amt,
+                deadline: depositGoal.deadline || '',
+                email: user.email
+            });
+            toast.success(`Added ${fmt(amt)} to ${depositGoal.title}!`);
+            setDepositGoal(null);
+            setDepositAmount('');
+            setRefreshKey(prev => prev + 1);
+        } catch {
+            toast.error('Failed to add funds.');
+        }
     };
 
     const handleDelete = (id) => {
@@ -125,10 +142,15 @@ const SavingsGoals = () => {
             confirmButtonColor: '#ef4444',
             cancelButtonColor: '#6b7280',
             confirmButtonText: 'Yes, delete it!'
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                persistGoals(goals.filter(g => g.id !== id));
-                toast.success('Savings goal deleted.');
+                try {
+                    await axiosInstance.delete(`/goals/${id}`);
+                    toast.success('Savings goal deleted.');
+                    setRefreshKey(prev => prev + 1);
+                } catch {
+                    toast.error('Failed to delete goal.');
+                }
             }
         });
     };
@@ -137,14 +159,13 @@ const SavingsGoals = () => {
     const totalTarget = goals.reduce((sum, g) => sum + (g.targetAmount || 0), 0);
     const completedCount = goals.filter(g => g.savedAmount >= g.targetAmount).length;
 
-    const getDeadlineInfo = (deadline, isCompleted) => {
-        if (isCompleted) return { text: 'Goal Reached', cls: 'text-green-600 dark:text-green-400' };
-        if (!deadline) return { text: 'No deadline', cls: 'text-base-content/50' };
-        const diffDays = Math.ceil((new Date(deadline) - new Date().setHours(0, 0, 0, 0)) / (1000 * 60 * 60 * 24));
-        if (diffDays < 0) return { text: `${Math.abs(diffDays)}d overdue`, cls: 'text-red-500' };
-        if (diffDays === 0) return { text: 'Due today', cls: 'text-amber-500' };
-        return { text: `${diffDays}d left`, cls: 'text-base-content/60' };
-    };
+    if (loading) {
+        return (
+            <div className="min-h-screen bg-base-100 p-6 flex justify-center items-center">
+                <span className="loading loading-spinner loading-lg text-blue-600"></span>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen bg-base-100 px-4 py-8 lg:px-10">
@@ -208,10 +229,28 @@ const SavingsGoals = () => {
                             const percent = Math.min((goal.savedAmount / goal.targetAmount) * 100, 100);
                             const isCompleted = goal.savedAmount >= goal.targetAmount;
                             const remaining = Math.max(goal.targetAmount - goal.savedAmount, 0);
-                            const deadlineInfo = getDeadlineInfo(goal.deadline, isCompleted);
+
+                            let deadlineText = 'No deadline';
+                            let deadlineColor = 'text-base-content/50';
+                            if (isCompleted) {
+                                deadlineText = 'Goal Reached';
+                                deadlineColor = 'text-green-600 dark:text-green-400';
+                            } else if (goal.deadline) {
+                                const diffDays = Math.ceil((new Date(goal.deadline) - new Date().setHours(0, 0, 0, 0)) / (1000 * 60 * 60 * 24));
+                                if (diffDays < 0) {
+                                    deadlineText = `${Math.abs(diffDays)}d overdue`;
+                                    deadlineColor = 'text-red-500';
+                                } else if (diffDays === 0) {
+                                    deadlineText = 'Due today';
+                                    deadlineColor = 'text-amber-500';
+                                } else {
+                                    deadlineText = `${diffDays}d left`;
+                                    deadlineColor = 'text-base-content/60';
+                                }
+                            }
 
                             return (
-                                <div key={goal.id} className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition-all">
+                                <div key={goal._id} className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 shadow-sm p-6 flex flex-col justify-between hover:shadow-md transition-all">
                                     <div>
                                         <div className="flex justify-between items-start gap-2 mb-3">
                                             <div>
@@ -224,7 +263,7 @@ const SavingsGoals = () => {
                                                 <button onClick={() => handleOpenModal(goal)} className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-blue-500 rounded-lg">
                                                     <Edit2 size={15} />
                                                 </button>
-                                                <button onClick={() => handleDelete(goal.id)} className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-error rounded-lg">
+                                                <button onClick={() => handleDelete(goal._id)} className="btn btn-sm btn-ghost btn-square text-base-content/60 hover:text-error rounded-lg">
                                                     <Trash2 size={15} />
                                                 </button>
                                             </div>
@@ -246,9 +285,9 @@ const SavingsGoals = () => {
                                             <span className={isCompleted ? 'text-green-600 dark:text-green-400' : 'text-base-content/60'}>
                                                 {percent.toFixed(0)}% Saved
                                             </span>
-                                            <span className={`flex items-center gap-1 ${deadlineInfo.cls}`}>
+                                            <span className={`flex items-center gap-1 ${deadlineColor}`}>
                                                 <Calendar size={12} />
-                                                {deadlineInfo.text}
+                                                {deadlineText}
                                             </span>
                                         </div>
                                     </div>

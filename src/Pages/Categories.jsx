@@ -30,8 +30,7 @@ const Categories = () => {
                 setIncomeCategories(incomeRes.data);
                 setLoading(false);
             })
-            .catch(err => {
-                // console.error(err);
+            .catch(() => {
                 setLoading(false);
             });
 
@@ -82,8 +81,7 @@ const Categories = () => {
                 toast.success('Category added successfully!');
                 setCategoryName('');
             })
-            .catch(err => {
-                // console.error(err);
+            .catch(() => {
                 toast.error('Failed to add category');
             });
     };
@@ -106,8 +104,7 @@ const Categories = () => {
                 setEditingId(null);
                 setEditName('');
             })
-            .catch(err => {
-                // console.error(err);
+            .catch(() => {
                 toast.error('Failed to update category');
             });
     };
@@ -123,8 +120,7 @@ const Categories = () => {
                 setCurrentCategories(prev => prev.filter(c => c._id !== item._id));
                 toast.success('Category deleted successfully!');
             })
-            .catch(err => {
-                // console.error(err);
+            .catch(() => {
                 toast.error('Failed to delete category');
             });
     };

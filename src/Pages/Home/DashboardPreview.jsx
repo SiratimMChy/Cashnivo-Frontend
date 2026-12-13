@@ -3,7 +3,7 @@ import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
 import { TrendingUp, TrendingDown, Wallet, Target, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, BarChart, Bar, AreaChart, Area } from 'recharts';
+import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, AreaChart, Area } from 'recharts';
 
 const DashboardPreview = () => {
     const { user, fmt, fmtCompact } = useContext(AuthContext);
@@ -118,8 +118,8 @@ const DashboardPreview = () => {
                     });
                 });
                 setCategoryExpenseData(categoryChartData);
-            } catch (err) {
-                // console.error(err);
+            } catch {
+                // Ignore preview fetch errors
             } finally {
                 setLoading(false);
             }

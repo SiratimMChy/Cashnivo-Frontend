@@ -65,23 +65,14 @@ const Register = () => {
                         displayName: name, photoURL: imageUrl
                     }).then(() => {
                         axiosInstance.post('/users', formData)
-                            .then(res => {
-                                // console.log(res.data);
-                            })
-                            .catch(err => {
-                                // console.error(err);
-                            });
+                            .catch(() => {});
                         
                         // Sign out the user after registration
                         signOut(auth).then(() => {
                             toast.success('Registration successful! Please login.');
                             navigate('/login');
-                        }).catch((error) => {
-                            // console.log(error);
-                        });
-                    }).catch((error) => {
-                        // console.log(error);
-                    });
+                        }).catch(() => {});
+                    }).catch(() => {});
                 })
                 .catch(() => {
                     toast.error('User email is already exist');

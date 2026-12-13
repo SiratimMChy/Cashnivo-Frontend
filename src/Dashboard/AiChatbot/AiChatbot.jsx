@@ -14,34 +14,37 @@ const AiChatbot = () => {
     ]);
     const [input, setInput] = useState('');
     const [isLoading, setIsLoading] = useState(false);
+    const [loadedEmail, setLoadedEmail] = useState(null);
     const messagesEndRef = useRef(null);
 
     // Fetch transactions and chat history when opened for context
     useEffect(() => {
-        if (isOpen && user?.email) {
-            // Fetch transactions
-            if (transactions.length === 0) {
-                axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`)
-                    .then(res => {
-                        setTransactions(Array.isArray(res.data) ? res.data : []);
-                    })
-                    // .catch(err => console.error("Failed to fetch transactions for AI", err));
-                    .catch(() => {});
-            }
+        if (!isOpen || !user?.email || loadedEmail === user.email) return;
+        let isActive = true;
 
-            // Fetch chat history from DB
-            if (messages.length === 1) {
-                axiosInstance.get(`/chats?email=${encodeURIComponent(user.email)}`)
-                    .then(res => {
-                        if (res.data && res.data.length > 0) {
-                            setMessages(res.data);
-                        }
-                    })
-                    // .catch(err => console.error("Failed to fetch chat history", err));
-                    .catch(() => {});
-            }
-        }
-    }, [isOpen, user?.email]);
+        axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`)
+            .then(res => {
+                if (isActive) {
+                    setTransactions(Array.isArray(res.data) ? res.data : []);
+                }
+            })
+            .catch(() => {});
+
+        axiosInstance.get(`/chats?email=${encodeURIComponent(user.email)}`)
+            .then(res => {
+                if (isActive && res.data && res.data.length > 0) {
+                    setMessages(res.data);
+                }
+            })
+            .catch(() => {})
+            .finally(() => {
+                if (isActive) setLoadedEmail(user.email);
+            });
+
+        return () => {
+            isActive = false;
+        };
+    }, [isOpen, user?.email, loadedEmail]);
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -147,8 +150,7 @@ Response style:
                 // .catch(err => console.error("Failed to sync bot message", err));
                 .catch(() => {});
 
-        } catch (error) {
-            // console.error("AI Chatbot Error:", error);
+        } catch {
             setMessages(prev => [...prev, { role: 'model', content: "Sorry, I encountered an error. Please make sure you have added your VITE_GROQ_API_KEY in your .env.local file." }]);
         } finally {
             setIsLoading(false);

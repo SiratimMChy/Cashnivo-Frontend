@@ -60,9 +60,7 @@ const AuthProvider = ({ children }) => {
             .then(res => {
                 setRole(res.data.role);
             })
-            .catch(err => {
-                // console.log(err);
-            });
+            .catch(() => {});
     }, [user]);
 
     const authInfo = {

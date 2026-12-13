@@ -32,8 +32,7 @@ const Transactions = () => {
                 setTransactions(Array.isArray(txRes.data) ? txRes.data : []);
                 setCategories(Array.isArray(catRes.data) ? catRes.data : []);
             })
-            .catch(err => {
-                // console.error(err);
+            .catch(() => {
                 toast.error('Failed to load data.');
             })
             .finally(() => setLoading(false));
@@ -90,8 +89,7 @@ const Transactions = () => {
                         setTransactions(prev => prev.filter(t => t._id !== id));
                         toast.success('Transaction deleted.');
                     })
-                    .catch(err => {
-                        // console.error(err);
+                    .catch(() => {
                         toast.error('Failed to delete transaction.');
                     })
                     .finally(() => setDeletingId(null));
@@ -137,8 +135,7 @@ const Transactions = () => {
                 document.getElementById('edit_modal').close();
                 setEditingTx(null);
             })
-            .catch(err => {
-                // console.error(err);
+            .catch(() => {
                 toast.error('Failed to update transaction.');
             })
             .finally(() => setSaving(false));
