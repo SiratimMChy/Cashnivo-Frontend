@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from 'react';
-import axios from 'axios';
+import axiosInstance from '../api/axiosInstance';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../Provider/AuthProvider';
 import { FiTrash2 } from 'react-icons/fi';
@@ -21,8 +21,8 @@ const Categories = () => {
 
     useEffect(() => {
         const queryEmail = user?.email ? `&email=${user.email}` : '';
-        const fetchExpense = axios.get(`https://cashnivo.vercel.app/categories?type=expense${queryEmail}`);
-        const fetchIncome = axios.get(`https://cashnivo.vercel.app/categories?type=income${queryEmail}`);
+        const fetchExpense = axiosInstance.get(`/categories?type=expense${queryEmail}`);
+        const fetchIncome = axiosInstance.get(`/categories?type=income${queryEmail}`);
 
         Promise.all([fetchExpense, fetchIncome])
             .then(([expenseRes, incomeRes]) => {
@@ -73,7 +73,7 @@ const Categories = () => {
             isDefault: false
         };
 
-        axios.post('https://cashnivo.vercel.app/categories', newCategory)
+        axiosInstance.post('/categories', newCategory)
             .then(res => {
                 setCurrentCategories(prev => [
                     ...prev,
@@ -97,7 +97,7 @@ const Categories = () => {
         const name = editName.trim();
         if (!name) return;
 
-        axios.put(`https://cashnivo.vercel.app/categories/${id}`, { name })
+        axiosInstance.put(`/categories/${id}`, { name })
             .then(() => {
                 setCurrentCategories(prev =>
                     prev.map(c => c._id === id ? { ...c, name } : c)
@@ -118,7 +118,7 @@ const Categories = () => {
     };
 
     const handleRemoveCategory = (item) => {
-        axios.delete(`https://cashnivo.vercel.app/categories/${item._id}`)
+        axiosInstance.delete(`/categories/${item._id}`)
             .then(() => {
                 setCurrentCategories(prev => prev.filter(c => c._id !== item._id));
                 toast.success('Category deleted successfully!');

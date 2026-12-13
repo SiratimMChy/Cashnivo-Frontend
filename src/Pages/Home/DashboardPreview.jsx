@@ -1,6 +1,6 @@
 import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
-import axios from 'axios';
+import axiosInstance from '../../api/axiosInstance';
 import { TrendingUp, TrendingDown, Wallet, Target, ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, BarChart, Bar, AreaChart, Area } from 'recharts';
@@ -20,8 +20,8 @@ const DashboardPreview = () => {
 
         const fetchStats = async () => {
             try {
-                const res = await axios.get(
-                    `https://cashnivo.vercel.app/transactions?email=${encodeURIComponent(user.email)}`
+                const res = await axiosInstance.get(
+                    `/transactions?email=${encodeURIComponent(user.email)}`
                 );
                 const data = Array.isArray(res.data) ? res.data : [];
 

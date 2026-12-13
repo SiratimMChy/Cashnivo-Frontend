@@ -4,6 +4,7 @@ import { updateProfile } from "firebase/auth";
 import auth from "../firebase/firebase.config";
 import { toast } from "react-toastify";
 import axios from "axios";
+import axiosInstance from "../api/axiosInstance";
 
 const Profile = () => {
   const { user, setUser } = useContext(AuthContext);
@@ -30,7 +31,7 @@ const Profile = () => {
 
       try {
         const res = await axios.post(
-          `https://api.imgbb.com/1/upload?key=d6d69d6d3d1835a58c3edf001ecc0c25`,
+          `https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGBB_API_KEY}`,
           formData,
           {
             headers: { "Content-Type": "multipart/form-data" },
@@ -55,7 +56,7 @@ const Profile = () => {
         displayName: name,
         photoURL: updatedPhotoURL,
       };
-      await axios.put(`https://cashnivo.vercel.app/users/${user.email}`, {
+      await axiosInstance.put(`/users/${user.email}`, {
         displayName: name,
         photoURL: updatedPhotoURL,
       });

@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import axiosInstance from '../../api/axiosInstance';
 import Swal from 'sweetalert2';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../../Provider/AuthProvider';
@@ -22,9 +22,9 @@ const Budgets = () => {
 
     const fetchData = () => {
         setLoading(true);
-        const fetchBudgets = axios.get(`https://cashnivo.vercel.app/budgets?email=${encodeURIComponent(user.email)}`).catch(() => ({ data: [] }));
-        const fetchTx = axios.get(`https://cashnivo.vercel.app/transactions?email=${encodeURIComponent(user.email)}`);
-        const fetchCats = axios.get(`https://cashnivo.vercel.app/categories?email=${encodeURIComponent(user.email)}`);
+        const fetchBudgets = axiosInstance.get(`/budgets?email=${encodeURIComponent(user.email)}`).catch(() => ({ data: [] }));
+        const fetchTx = axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`);
+        const fetchCats = axiosInstance.get(`/categories?email=${encodeURIComponent(user.email)}`);
 
         Promise.all([fetchBudgets, fetchTx, fetchCats])
             .then(([budgetsRes, txRes, catRes]) => {
@@ -66,10 +66,10 @@ const Budgets = () => {
 
         try {
             if (editingId) {
-                await axios.put(`https://cashnivo.vercel.app/budgets/${editingId}`, payload);
+                await axiosInstance.put(`/budgets/${editingId}`, payload);
                 toast.success('Budget updated!');
             } else {
-                await axios.post(`https://cashnivo.vercel.app/budgets`, payload);
+                await axiosInstance.post('/budgets', payload);
                 toast.success('Budget created!');
             }
             setIsModalOpen(false);
@@ -92,7 +92,7 @@ const Budgets = () => {
         }).then(async (result) => {
             if (result.isConfirmed) {
                 try {
-                    await axios.delete(`https://cashnivo.vercel.app/budgets/${id}`);
+                    await axiosInstance.delete(`/budgets/${id}`);
                     toast.success('Budget deleted!');
                     fetchData();
                 } catch (error) {

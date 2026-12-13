@@ -1,7 +1,15 @@
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 import { AuthContext } from "../Provider/AuthProvider";
 import { useLocation, Navigate } from "react-router";
 import { toast } from "react-toastify";
+
+const RedirectToLogin = ({ from }) => {
+    useEffect(() => {
+        toast.error('Please login to access this feature', { toastId: 'auth-error' });
+    }, []);
+
+    return <Navigate state={from} to="/login" replace />;
+};
 
 const PrivateRoute = ({ children }) => {
     const { user, loading } = useContext(AuthContext);
@@ -26,8 +34,7 @@ const PrivateRoute = ({ children }) => {
 
     if (user) return children;
 
-    toast.error('Please login to access this feature', { toastId: 'auth-error' });
-    return <Navigate state={location.pathname} to="/login" />;
+    return <RedirectToLogin from={location.pathname} />;
 };
 
 export default PrivateRoute;

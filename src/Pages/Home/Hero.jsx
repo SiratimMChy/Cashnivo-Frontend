@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { ArrowRight } from 'lucide-react';
 import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
-import axios from 'axios';
+import axiosInstance from '../../api/axiosInstance';
 
 const formatNum = n =>
     new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n) + '+';
@@ -16,7 +16,7 @@ const Hero = () => {
     ]);
 
     useEffect(() => {
-        axios.get('https://cashnivo.vercel.app/stats')
+        axiosInstance.get('/stats')
             .then(res => {
                 const { users, transactions, categories } = res.data;
                 setStats([

@@ -1,5 +1,5 @@
 import { signOut } from 'firebase/auth';
-import { LogOut, ChevronLeft, ChevronRight, X, Target } from 'lucide-react';
+import { LogOut, ChevronLeft, ChevronRight, X, Target, FolderOpen } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import auth from '../../firebase/firebase.config';
@@ -22,7 +22,8 @@ const Aside = () => {
         { to: '/dashboard/dashboardhome', end: true, icon:<MdDashboard className="w-5 h-5" />, label: 'Dashboard' },
         { to: '/dashboard/add-transaction', icon: <MdOutlineAddCircle className="w-5 h-5" />, label: 'Add Transaction' },
         { to: '/dashboard/Profile', icon: <PiUserCircleGearFill className="w-5 h-5" />, label: 'Profile' },
-        { to: '/dashboard/transactions', icon: <SiMoneygram className="w-5 h-5" />, label: 'Transction' },
+        { to: '/dashboard/transactions', icon: <SiMoneygram className="w-5 h-5" />, label: 'Transactions' },
+        { to: '/dashboard/categories', icon: <FolderOpen className="w-5 h-5" />, label: 'Categories' },
         { to: '/dashboard/budgets', icon: <Target className="w-5 h-5" />, label: 'Budgets' },
     ];
 

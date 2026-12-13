@@ -4,7 +4,7 @@ import { createContext, useState } from 'react';
 import auth from '../firebase/firebase.config';
 import { useEffect } from 'react';
 import { ToastContainer } from 'react-toastify';
-import axios from 'axios';
+import axiosInstance from '../api/axiosInstance';
 
 export const AuthContext = createContext(null);
 
@@ -46,7 +46,7 @@ const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         if (!user) return;
-        axios.get(`https://cashnivo.vercel.app/users/role/${user?.email}`)
+        axiosInstance.get(`/users/role/${user?.email}`)
             .then(res => {
                 setRole(res.data.role);
             })

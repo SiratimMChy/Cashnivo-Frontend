@@ -1,6 +1,6 @@
 import { useContext, useEffect, useState } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
-import axios from 'axios';
+import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
 import { Trash2, Filter, TrendingUp, TrendingDown, Activity, Pencil, X } from 'lucide-react';
 import { Link } from 'react-router';
@@ -22,8 +22,8 @@ const Transactions = () => {
     useEffect(() => {
         if (!user?.email) return;
 
-        const fetchTx = axios.get(`https://cashnivo.vercel.app/transactions?email=${encodeURIComponent(user.email)}`);
-        const fetchCats = axios.get(`https://cashnivo.vercel.app/categories?email=${encodeURIComponent(user.email)}`);
+        const fetchTx = axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`);
+        const fetchCats = axiosInstance.get(`/categories?email=${encodeURIComponent(user.email)}`);
 
         Promise.all([fetchTx, fetchCats])
             .then(([txRes, catRes]) => {
@@ -57,7 +57,7 @@ const Transactions = () => {
         }).then((result) => {
             if (result.isConfirmed) {
                 setDeletingId(id);
-                axios.delete(`https://cashnivo.vercel.app/transactions/${id}`)
+                axiosInstance.delete(`/transactions/${id}`)
                     .then(() => {
                         setTransactions(prev => prev.filter(t => t._id !== id));
                         toast.success('Transaction deleted.');
@@ -100,7 +100,7 @@ const Transactions = () => {
         setSaving(true);
         const updated = { ...editingTx, amount };
 
-        axios.put(`https://cashnivo.vercel.app/transactions/${editingTx._id}`, updated)
+        axiosInstance.put(`/transactions/${editingTx._id}`, updated)
             .then(() => {
                 setTransactions(prev =>
                     prev.map(t => t._id === editingTx._id ? updated : t)

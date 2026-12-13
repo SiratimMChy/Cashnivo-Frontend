@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../Provider/AuthProvider";
 import axios from "axios";
+import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-toastify";
 import FinancialSummary from "./components/FinancialSummary";
 import InsightsActions from "./components/InsightsActions";
@@ -28,8 +29,8 @@ const DashboardHome = () => {
 
         const fetchData = async () => {
             try {
-                const res = await axios.get(
-                    `https://cashnivo.vercel.app/transactions?email=${user.email}`,
+                const res = await axiosInstance.get(
+                    `/transactions?email=${user.email}`,
                     { signal: controller.signal }
                 );
                 const data = Array.isArray(res.data) ? res.data : [];

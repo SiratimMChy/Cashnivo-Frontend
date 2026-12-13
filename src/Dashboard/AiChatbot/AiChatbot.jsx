@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
 import axios from 'axios';
+import axiosInstance from '../../api/axiosInstance';
 import { MessageSquare, X, Send, Bot, User, Trash2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
@@ -20,7 +21,7 @@ const AiChatbot = () => {
         if (isOpen && user?.email) {
             // Fetch transactions
             if (transactions.length === 0) {
-                axios.get(`https://cashnivo.vercel.app/transactions?email=${encodeURIComponent(user.email)}`)
+                axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`)
                     .then(res => {
                         setTransactions(Array.isArray(res.data) ? res.data : []);
                     })
@@ -30,7 +31,7 @@ const AiChatbot = () => {
 
             // Fetch chat history from DB
             if (messages.length === 1) {
-                axios.get(`https://cashnivo.vercel.app/chats?email=${encodeURIComponent(user.email)}`)
+                axiosInstance.get(`/chats?email=${encodeURIComponent(user.email)}`)
                     .then(res => {
                         if (res.data && res.data.length > 0) {
                             setMessages(res.data);
@@ -51,7 +52,7 @@ const AiChatbot = () => {
         setMessages(defaultMessage);
 
         if (user?.email) {
-            axios.delete(`https://cashnivo.vercel.app/chats?email=${encodeURIComponent(user.email)}`)
+            axiosInstance.delete(`/chats?email=${encodeURIComponent(user.email)}`)
                 // .catch(err => console.error("Failed to clear chat history", err));
                 .catch(() => {});
         }
@@ -68,7 +69,7 @@ const AiChatbot = () => {
         setIsLoading(true);
 
         // Sync user message to DB
-        axios.post(`https://cashnivo.vercel.app/chats`, { email: user.email, messages: newMessagesUser })
+        axiosInstance.post('/chats', { email: user.email, messages: newMessagesUser })
             // .catch(err => console.error("Failed to sync user message", err));
             .catch(() => {});
 
@@ -142,7 +143,7 @@ Response style:
 
             setMessages(newMessagesBot);
 
-            axios.post(`https://cashnivo.vercel.app/chats`, { email: user.email, messages: newMessagesBot })
+            axiosInstance.post('/chats', { email: user.email, messages: newMessagesBot })
                 // .catch(err => console.error("Failed to sync bot message", err));
                 .catch(() => {});
 

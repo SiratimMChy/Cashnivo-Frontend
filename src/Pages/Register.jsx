@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 import { useNavigate } from 'react-router';
 import { User, Mail, Image, Lock } from 'lucide-react';
 import axios from 'axios';
+import axiosInstance from '../api/axiosInstance';
 import auth from '../firebase/firebase.config';
 
 const Register = () => {
@@ -38,7 +39,7 @@ const Register = () => {
         }
 
 
-        const res = await axios.post(`https://api.imgbb.com/1/upload?key=d6d69d6d3d1835a58c3edf001ecc0c25`,
+        const res = await axios.post(`https://api.imgbb.com/1/upload?key=${import.meta.env.VITE_IMGBB_API_KEY}`,
             { image: file },
             {
                 headers: {
@@ -63,7 +64,7 @@ const Register = () => {
                     updateProfile(auth.currentUser, {
                         displayName: name, photoURL: imageUrl
                     }).then(() => {
-                        axios.post('https://cashnivo.vercel.app/users', formData)
+                        axiosInstance.post('/users', formData)
                             .then(res => {
                                 // console.log(res.data);
                             })
@@ -102,7 +103,7 @@ const Register = () => {
                 imageUrl: user.photoURL,
             };
 
-            await axios.post('https://cashnivo.vercel.app/users', userData);
+            await axiosInstance.post('/users', userData);
 
             setUser(user);
 

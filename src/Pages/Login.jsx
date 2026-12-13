@@ -8,7 +8,7 @@ import { FcGoogle } from "react-icons/fc";
 import { useLocation } from 'react-router';
 import { toast } from 'react-toastify';
 import { Mail, Lock } from 'lucide-react';
-import axios from 'axios';
+import axiosInstance from '../api/axiosInstance';
 
 const Login = () => {
     const { setUser, handleSignupWithGoogle } = useContext(AuthContext);
@@ -44,7 +44,7 @@ const Login = () => {
                 email: user.email,
                 imageUrl: user.photoURL,
             };
-            await axios.post('https://cashnivo.vercel.app/users', userData);
+            await axiosInstance.post('/users', userData);
 
             setUser(user);
 

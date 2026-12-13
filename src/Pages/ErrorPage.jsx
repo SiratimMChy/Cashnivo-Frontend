@@ -17,7 +17,7 @@ const ErrorPage = () => {
                     className="w-64 sm:w-80 max-w-full mb-8 animate-bounce-slow"
                 />
                 
-                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-base-content">
                     Oops, page not found!
                 </h1>
                 

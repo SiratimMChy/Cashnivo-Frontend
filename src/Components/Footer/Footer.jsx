@@ -92,7 +92,7 @@ const Footer = () => {
                             <span>info@cashnivo.com</span>
                         </a>
                         <a
-                            href="tel:+8801234567890"
+                            href="tel:+8801777000000"
                             className="flex items-center gap-2 text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
                         >
                             <MdPhone className="w-5 h-5 shrink-0" />

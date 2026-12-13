@@ -1,7 +1,7 @@
 import { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { AuthContext } from '../../Provider/AuthProvider';
-import axios from 'axios';
+import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
 import { Save } from 'lucide-react';
 
@@ -27,9 +27,9 @@ const AddTransaction = () => {
 
         const fetchData = () => {
             setLoadingCategories(true);
-            const fetchCats = axios.get(`https://cashnivo.vercel.app/categories?email=${user.email}`);
-            const fetchBudgets = axios.get(`https://cashnivo.vercel.app/budgets?email=${user.email}`).catch(() => ({ data: [] }));
-            const fetchTx = axios.get(`https://cashnivo.vercel.app/transactions?email=${user.email}`);
+            const fetchCats = axiosInstance.get(`/categories?email=${user.email}`);
+            const fetchBudgets = axiosInstance.get(`/budgets?email=${user.email}`).catch(() => ({ data: [] }));
+            const fetchTx = axiosInstance.get(`/transactions?email=${user.email}`);
 
             Promise.all([fetchCats, fetchBudgets, fetchTx])
                 .then(([catsRes, budgetsRes, txRes]) => {
@@ -116,7 +116,7 @@ const AddTransaction = () => {
         };
 
         try {
-            await axios.post('https://cashnivo.vercel.app/transactions', transaction);
+            await axiosInstance.post('/transactions', transaction);
             toast.success('Transaction saved successfully!');
             navigate("/dashboard/dashboardhome");
         } catch (err) {

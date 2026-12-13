@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import RootLayout from "../RootLayout/RootLayout";
 import Home from "../Pages/Home/Home";
 import Login from "../Pages/Login";
@@ -6,10 +6,8 @@ import Register from "../Pages/Register";
 import Categories from "../Pages/Categories";
 import AboutUs from "../Pages/AboutUs";
 import ForgetPassword from "../Pages/Forgetpassword";
-import Footer from "../Components/Footer/Footer";
 import AddTransaction from "../Dashboard/Transactions/AddTransaction.jsx";
 import DashboadHome from "../Dashboard/DashboardHome/DashboardHome.jsx";
-import Hero from "../Pages/Home/Hero.jsx";
 import Profile from "../Pages/Profile.jsx";
 import DashboardLayout from "../Dashboard/DashboardLayout/DashboardLayout.jsx";
 import Transactions from "../Dashboard/Transactions/Transactions.jsx";
@@ -42,23 +40,16 @@ const router = createBrowserRouter([
                 element: <Categories />
             },
             {
-                path: '/hero',
-                element: <Hero />
-            },
-            {
                 path: '/about-us',
                 element: <AboutUs />
-            },{
+            },
+            {
                 path: '/contact',
                 element: <ContactUs />
             },
             {
                 path: '/terms-conditions',
                 element: <TermsConditions />
-            },
-            {
-                path: '/footer',
-                element: <Footer />
             },
             {
                 path: '/forgetpassword/:email',
@@ -71,6 +62,10 @@ const router = createBrowserRouter([
         element: <PrivateRoute><DashboardLayout /></PrivateRoute>,
         errorElement:<ErrorPage/>,
         children: [
+            {
+                index: true,
+                element: <Navigate to="dashboardhome" replace />
+            },
             {
                 path: 'add-transaction',
                 element: <AddTransaction />
