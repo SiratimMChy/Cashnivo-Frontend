@@ -12,6 +12,17 @@ const DashboardPreview = () => {
     const [monthlyData, setMonthlyData] = useState([]);
     const [categoryExpenseData, setCategoryExpenseData] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isDark, setIsDark] = useState(false);
+
+    useEffect(() => {
+        const checkTheme = () => {
+            setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
+        };
+        checkTheme();
+        const observer = new MutationObserver(checkTheme);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        return () => observer.disconnect();
+    }, []);
 
     useEffect(() => {
         if (!user?.email) {
@@ -118,6 +129,7 @@ const DashboardPreview = () => {
     }, [user?.email]);
 
     const fmt = amt => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amt);
+    const fmtAxis = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(v);
 
     if (!user) {
         return null;
@@ -194,9 +206,9 @@ const DashboardPreview = () => {
                                                 <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
                                             </linearGradient>
                                         </defs>
-                                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.1)" />
-                                        <XAxis dataKey="month" stroke="rgba(0,0,0,0.6)" style={{ fontSize: '12px' }} />
-                                        <YAxis stroke="rgba(0,0,0,0.6)" style={{ fontSize: '12px' }} />
+                                        <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
+                                        <XAxis dataKey="month" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
+                                        <YAxis axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
                                         <Tooltip
                                             contentStyle={{
                                                 backgroundColor: 'rgba(0,0,0,0.8)',
@@ -208,8 +220,8 @@ const DashboardPreview = () => {
                                             formatter={(value) => fmt(value)}
                                         />
                                         <Legend wrapperStyle={{ paddingTop: '16px' }} />
-                                        <Area type="monotone" dataKey="income" stackId="1" stroke="#22c55e" fill="url(#colorIncomePrev)" />
-                                        <Area type="monotone" dataKey="expense" stackId="1" stroke="#ef4444" fill="url(#colorExpensePrev)" />
+                                        <Area type="monotone" dataKey="income" stroke="#22c55e" strokeWidth={2} fill="url(#colorIncomePrev)" />
+                                        <Area type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={2} fill="url(#colorExpensePrev)" />
                                     </AreaChart>
                                 </ResponsiveContainer>
                             ) : (
@@ -288,9 +300,9 @@ const DashboardPreview = () => {
                                                 data={categoryExpenseData} 
                                                 margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
                                             >
-                                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.08)" />
-                                                <XAxis dataKey="month" stroke="rgba(0,0,0,0.5)" style={{ fontSize: '13px', fontWeight: '500' }} />
-                                                <YAxis stroke="rgba(0,0,0,0.5)" style={{ fontSize: '13px' }} />
+                                                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
+                                                <XAxis dataKey="month" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '13px', fontWeight: '500' }} />
+                                                <YAxis axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '13px' }} />
                                                 <Tooltip 
                                                     contentStyle={{ 
                                                         backgroundColor: 'rgba(0,0,0,0.9)', 
@@ -328,9 +340,9 @@ const DashboardPreview = () => {
                                                 margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
                                                 layout="vertical"
                                             >
-                                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.08)" />
-                                                <XAxis type="number" stroke="rgba(0,0,0,0.5)" style={{ fontSize: '12px' }} />
-                                                <YAxis dataKey="month" type="category" stroke="rgba(0,0,0,0.5)" style={{ fontSize: '12px' }} width={50} />
+                                                <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
+                                                <XAxis type="number" axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '12px' }} />
+                                                <YAxis dataKey="month" type="category" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '12px' }} width={50} />
                                                 <Tooltip 
                                                     contentStyle={{ 
                                                         backgroundColor: 'rgba(0,0,0,0.9)', 

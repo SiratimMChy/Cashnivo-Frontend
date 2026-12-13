@@ -26,7 +26,7 @@ const steps = [
 
 const HowItWorks = () => {
     return (
-        <section className="bg-base-600 px-4 py-10 sm:py-20 lg:px-10">
+        <section className="bg-base-200 px-4 py-10 sm:py-20 lg:px-10">
             <div className="max-w-7xl mx-auto">
 
                 {/* Header */}

@@ -21,6 +21,8 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
         return () => observer.disconnect();
     }, []);
 
+    const fmtAxis = v => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 1 }).format(v);
+
     const COLORS = isDark
         ? ['#60a5fa', '#22d3ee', '#4ade80', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#2dd4bf']
         : ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
@@ -91,9 +93,9 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
                                         <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
                                     </linearGradient>
                                 </defs>
-                                <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.1)" />
-                                <XAxis dataKey="month" stroke="rgba(0,0,0,0.6)" style={{ fontSize: '12px' }} />
-                                <YAxis stroke="rgba(0,0,0,0.6)" style={{ fontSize: '12px' }} />
+                                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
+                                <XAxis dataKey="month" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
+                                <YAxis axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
                                 <Tooltip
                                     contentStyle={{
                                         backgroundColor: 'rgba(0,0,0,0.8)',
@@ -105,8 +107,8 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
                                     formatter={(value) => fmt(value)}
                                 />
                                 <Legend wrapperStyle={{ paddingTop: '16px' }} />
-                                <Area type="monotone" dataKey="income" stackId="1" stroke="#22c55e" fill="url(#colorIncome)" />
-                                <Area type="monotone" dataKey="expense" stackId="1" stroke="#ef4444" fill="url(#colorExpense)" />
+                                <Area type="monotone" dataKey="income" stroke="#22c55e" strokeWidth={2} fill="url(#colorIncome)" />
+                                <Area type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={2} fill="url(#colorExpense)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     ) : (

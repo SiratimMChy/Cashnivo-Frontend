@@ -60,7 +60,7 @@ const ExpenseBreakdownCard = ({ transactions, categoryData, COLORS, fmt }) => {
                 <div className="space-y-4">
                     <ResponsiveContainer width="100%" height={250}>
                         <PieChart>
-                            <Pie data={filteredCategoryData} cx="50%" cy="50%" innerRadius={50} outerRadius={90} paddingAngle={2} dataKey="value" label={false}>
+                            <Pie data={filteredCategoryData} cx="50%" cy="50%" innerRadius={50} outerRadius={90} paddingAngle={2} dataKey="value" stroke="none" label={false}>
                                 {filteredCategoryData.map((_, index) => (
                                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                                 ))}

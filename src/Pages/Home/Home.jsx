@@ -8,9 +8,9 @@ const Home = () => {
     return (
         <div>
            <Hero/>
-           <Features/>
            <DashboardPreview/>
-            <HowItWorks/>
+           <Features/>
+           <HowItWorks/>
            <CTABanner/> 
         </div>
     );

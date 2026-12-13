@@ -28,7 +28,7 @@ const Aside = () => {
     ];
 
     const activeClass = 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-sm';
-    const inactiveClass = 'text-base-content hover:bg-blue-50 hover:text-blue-600';
+    const inactiveClass = 'text-base-content hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400';
 
     
     const desktopSidebar = (
@@ -71,7 +71,7 @@ const Aside = () => {
             <div className="p-2 border-t border-base-content/10 bg-base-100 shrink-0">
                 <button
                     onClick={handleLogout}
-                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-base-content hover:bg-red-50 hover:text-red-600 border border-base-content/10 hover:border-red-200 transition-all duration-200 ${!isOpen ? 'justify-center' : ''}`}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-base-content hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-base-content/10 hover:border-red-200 dark:hover:border-red-500/30 transition-all duration-200 ${!isOpen ? 'justify-center' : ''}`}
                 >
                     <LogOut size={18} />
                     {isOpen && <span>Logout</span>}
@@ -91,7 +91,7 @@ const Aside = () => {
                 <nav className="flex-1 flex flex-col items-center gap-1 py-4 overflow-y-auto">
                     <button
                         onClick={() => setIsOpen(true)}
-                        className="p-2.5 rounded-lg text-base-content hover:bg-blue-50 hover:text-blue-600 transition-all"
+                        className="p-2.5 rounded-lg text-base-content hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 transition-all"
                         title="Open menu"
                     >
                         <ChevronRight size={18} />
@@ -116,7 +116,7 @@ const Aside = () => {
                     <button
                         onClick={handleLogout}
                         title="Logout"
-                        className="w-full flex justify-center p-2.5 rounded-lg text-base-content hover:bg-red-50 hover:text-red-600 border border-base-content/10 hover:border-red-200 transition-all"
+                        className="w-full flex justify-center p-2.5 rounded-lg text-base-content hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-base-content/10 hover:border-red-200 dark:hover:border-red-500/30 transition-all"
                     >
                         <LogOut size={18} />
                     </button>
@@ -169,7 +169,7 @@ const Aside = () => {
                         <div className="p-3 border-t border-base-content/10">
                             <button
                                 onClick={handleLogout}
-                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-base-content hover:bg-red-50 hover:text-red-600 border border-base-content/10 hover:border-red-200 transition-all"
+                                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-base-content hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-base-content/10 hover:border-red-200 dark:hover:border-red-500/30 transition-all"
                             >
                                 <LogOut size={18} />
                                 <span>Logout</span>
