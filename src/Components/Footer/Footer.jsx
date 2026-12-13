@@ -1,6 +1,19 @@
 import { Link } from 'react-router';
 import { MdEmail, MdPhone, MdLocationOn } from 'react-icons/md';
 import logo from '../../assets/logo.png';
+import FooterLinkColumn from './FooterLinkColumn';
+
+const navLinks = [
+    { to: '/', label: 'Home' },
+    { to: '/dashboard/dashboardhome', label: 'Dashboard' },
+    { to: '/categories', label: 'Categories' },
+];
+
+const companyLinks = [
+    { to: '/about-us', label: 'About Us' },
+    { to: '/contact', label: 'Contact Us' },
+    { to: '/terms-conditions', label: 'Terms & Conditions' },
+];
 
 const Footer = () => {
     return (
@@ -16,85 +29,17 @@ const Footer = () => {
                     </p>
                 </aside>
 
-                {/* Quick Links */}
-                <nav>
-                    <h6 className="text-base-content text-lg font-semibold mb-4">Navigation</h6>
-                    <ul className="space-y-3">
-                        <li>
-                            <Link
-                                to="/"
-                                className="text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                            >
-                                Home
-                            </Link>
-                        </li>
-                       
-                        <li>
-                            <Link
-                                to="/dashboard/dashboardhome"
-                                className="text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                            >
-                                Dashboard
-                            </Link>
-                        </li>
-                         <li>
-                            <Link
-                                to="/categories"
-                                className="text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                            >
-                                Categories
-                            </Link>
-                        </li>
-                    </ul>
-                </nav>
+                <FooterLinkColumn title="Navigation" links={navLinks} />
+                <FooterLinkColumn title="Company" links={companyLinks} />
 
-                {/* Company */}
-                <nav>
-                    <h6 className="text-base-content text-lg font-semibold mb-4">Company</h6>
-                    <ul className="space-y-3">
-                        
-                        <li>
-                            <Link
-                                to="/about-us"
-                                className="text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                            >
-                                About Us
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="/contact"
-                                className="text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                            >
-                               Contact Us
-                            </Link>
-                        </li>
-                        <li>
-                            <Link
-                                to="/terms-conditions"
-                                className="text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                            >
-                                Terms & Conditions
-                            </Link>
-                        </li>
-                    </ul>
-                </nav>
-
-                {/* Contact Info */}
                 <nav>
                     <h6 className="text-base-content text-lg font-semibold mb-4">Contact Us</h6>
                     <div className="space-y-3">
-                        <a
-                            href="mailto:info@cashnivo.com"
-                            className="flex items-center gap-2 text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                        >
+                        <a href="mailto:info@cashnivo.com" className="flex items-center gap-2 text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200">
                             <MdEmail className="w-5 h-5 shrink-0" />
                             <span>info@cashnivo.com</span>
                         </a>
-                        <a
-                            href="tel:+8801777000000"
-                            className="flex items-center gap-2 text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200"
-                        >
+                        <a href="tel:+8801777000000" className="flex items-center gap-2 text-base-content/80 text-sm font-semibold hover:text-blue-600 transition-colors duration-200">
                             <MdPhone className="w-5 h-5 shrink-0" />
                             <span>+880 1777-000000</span>
                         </a>
@@ -106,7 +51,6 @@ const Footer = () => {
                 </nav>
             </footer>
 
-            {/* Bottom Bar */}
             <div className="border-t border-base-content/20 pt-6 text-center text-base-content/70 text-sm">
                 <p>© {new Date().getFullYear()} Cashnivo -- All Rights Reserved.</p>
             </div>

@@ -1,14 +1,11 @@
-
 import { signInWithEmailAndPassword } from 'firebase/auth';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import auth from '../firebase/firebase.config';
 import { useContext } from 'react';
 import { AuthContext } from '../Provider/AuthProvider';
-import { FcGoogle } from "react-icons/fc";
-import { useLocation } from 'react-router';
 import { toast } from 'react-toastify';
-import { Mail, Lock } from 'lucide-react';
 import axiosInstance from '../api/axiosInstance';
+import LoginForm from './components/LoginForm';
 
 const Login = () => {
     const { setUser, handleSignupWithGoogle } = useContext(AuthContext);
@@ -23,37 +20,28 @@ const Login = () => {
 
         signInWithEmailAndPassword(auth, email, password)
             .then((userCredential) => {
-                const user = userCredential.user;
-                setUser(user)
+                setUser(userCredential.user);
                 toast.success('Login successful!');
                 navigate(path);
             })
             .catch(() => {
-              toast.error('Please try to log in with your Google account.');
+                toast.error('Please try to log in with your Google account.');
             });
-    }
+    };
 
     const SignInWithGoogle = async () => {
         try {
             const result = await handleSignupWithGoogle();
-
             const user = result.user;
-
-            const userData = {
+            await axiosInstance.post('/users', {
                 name: user.displayName,
                 email: user.email,
                 imageUrl: user.photoURL,
-            };
-            await axiosInstance.post('/users', userData);
-
+            });
             setUser(user);
-
             toast.success('Google login successful!');
-
             navigate(path);
-
         } catch (error) {
-            // console.log(error);
             toast.error(error.message);
         }
     };
@@ -66,102 +54,22 @@ const Login = () => {
             return;
         }
         navigate(`/forgetpassword/${emailInput}`);
-    }
+    };
 
     return (
         <div className='flex items-center justify-center min-h-screen px-4 py-8 bg-base-100'>
             <title>Login</title>
-
             <div className="w-full max-w-md -mt-20">
-                {/* Card Container */}
                 <div className="bg-base-100 rounded-2xl shadow-2xl border border-base-content/10 overflow-hidden">
-                    {/* Header with Gradient */}
                     <div className="bg-linear-to-r from-blue-600 to-cyan-600 px-6 py-5 sm:px-8 sm:py-6 text-center">
                         <h2 className="text-2xl sm:text-3xl font-bold text-white mb-1 sm:mb-2">Welcome Back!</h2>
                         <p className="text-white/90 text-xs sm:text-sm">Continue tracking your expenses with Cashnivo</p>
                     </div>
-
-                    {/* Form */}
-                    <form onSubmit={handleSubmit} className="p-5 sm:p-8 space-y-4 sm:space-y-5">
-                        {/* Email Field */}
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text font-semibold flex items-center gap-2">
-                                    <Mail className="w-4 h-4 text-blue-600" />
-                                    Email Address
-                                </span>
-                            </label>
-                            <input
-                                name='email'
-                                type="email"
-                                className="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
-                                placeholder="Enter your email"
-                                required
-                            />
-                        </div>
-
-                        {/* Password Field */}
-                        <div className="form-control">
-                            <label className="label">
-                                <span className="label-text font-semibold flex items-center gap-2">
-                                    <Lock className="w-4 h-4 text-blue-600" />
-                                    Password
-                                </span>
-                            </label>
-                            <input
-                                name='password'
-                                type="password"
-                                className="input input-bordered w-full focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition-all"
-                                placeholder="Enter your password"
-                                required
-                            />
-                        </div>
-
-                        {/* Forgot Password */}
-                        <div className="text-right">
-                            <button
-                                type="button"
-                                onClick={hanldeforget}
-                                className="text-sm text-blue-600 hover:text-blue-700 font-medium hover:underline transition-all"
-                            >
-                                Forgot password?
-                            </button>
-                        </div>
-
-                        {/* Login Button */}
-                        <button
-                            type="submit"
-                            className="btn bg-linear-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-semibold w-full border-none shadow-md hover:shadow-lg transition-all duration-300"
-                        >
-                            Login
-                        </button>
-
-                        {/* Divider */}
-                        <div className="divider text-sm text-base-content/60">OR</div>
-
-                        {/* Google Sign In */}
-                        <button
-                            type="button"
-                            onClick={SignInWithGoogle}
-                            className="btn btn-outline w-full hover:bg-base-200 border-2 hover:border-blue-600 transition-all duration-300 flex items-center justify-center gap-2 group"
-                        >
-                            <FcGoogle className="text-2xl group-hover:scale-110 transition-transform" />
-                            <span className="font-semibold">Continue with Google</span>
-                        </button>
-
-                        {/* Sign Up Link */}
-                        <div className="text-center pt-4 border-t border-base-content/10">
-                            <p className="text-sm text-base-content/70">
-                                Don't have an account?{' '}
-                                <Link
-                                    className='text-blue-600 font-semibold hover:text-blue-700 hover:underline transition-all'
-                                    to="/register"
-                                >
-                                    Register Now
-                                </Link>
-                            </p>
-                        </div>
-                    </form>
+                    <LoginForm
+                        handleSubmit={handleSubmit}
+                        hanldeforget={hanldeforget}
+                        SignInWithGoogle={SignInWithGoogle}
+                    />
                 </div>
             </div>
         </div>

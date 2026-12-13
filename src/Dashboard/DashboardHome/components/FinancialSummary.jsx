@@ -1,8 +1,8 @@
-import { ArrowDownRight, ArrowUpRight, TrendingDown, TrendingUp, Wallet, Target } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { useContext, useEffect, useState } from "react";
 import { AuthContext } from "../../../Provider/AuthProvider";
 import ExpenseBreakdownCard from "./ExpenseBreakdownCard";
+import SummaryStatCards from "./SummaryStatCards";
 
 const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions }) => {
     const { fmtCompact } = useContext(AuthContext);
@@ -10,74 +10,21 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
     const [isDark, setIsDark] = useState(false);
 
     useEffect(() => {
-        const checkTheme = () => {
-            const theme = document.documentElement.getAttribute('data-theme');
-            setIsDark(theme === 'dark');
-        };
-
+        const checkTheme = () => setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
         checkTheme();
-
         const observer = new MutationObserver(checkTheme);
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-
         return () => observer.disconnect();
     }, []);
 
     const fmtAxis = v => fmtCompact(v);
-
     const COLORS = isDark
         ? ['#60a5fa', '#22d3ee', '#4ade80', '#fbbf24', '#f87171', '#a78bfa', '#f472b6', '#2dd4bf']
         : ['#3b82f6', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6'];
 
     return (
         <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                {[
-                    {
-                        label: 'Total Balance', value: fmt(stats.balance),
-                        icon: <Wallet size={20} className="text-white" />,
-                        iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600',
-                        trend: stats.balance >= 0 ? 'up' : 'down',
-                        valueClass: stats.balance >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'
-                    },
-                    {
-                        label: 'Total Income', value: fmt(stats.totalIncome),
-                        icon: <TrendingUp size={20} className="text-white" />,
-                        iconBg: 'bg-linear-to-br from-green-600 to-teal-600',
-                        trend: 'up',
-                        valueClass: 'text-green-600 dark:text-green-400'
-                    },
-                    {
-                        label: 'Total Expense', value: fmt(stats.totalExpense),
-                        icon: <TrendingDown size={20} className="text-white" />,
-                        iconBg: 'bg-linear-to-br from-red-600 to-orange-600',
-                        trend: 'down',
-                        valueClass: 'text-red-500 dark:text-red-400'
-                    },
-                    {
-                        label: 'Savings Rate', value: `${savingsRate}%`,
-                        icon: <Target size={20} className="text-white" />,
-                        iconBg: 'bg-linear-to-br from-purple-600 to-pink-600',
-                        trend: savingsRate >= 20 ? 'up' : 'down',
-                        valueClass: 'text-purple-600 dark:text-purple-400'
-                    },
-                ].map((card, i) => (
-                    <div key={i} className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow duration-200">
-                        <div className="flex items-start justify-between mb-3">
-                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${card.iconBg}`}>
-                                {card.icon}
-                            </div>
-                            <div className={`flex items-center gap-0.5 text-xs font-semibold px-2 py-1 rounded-full ${card.trend === 'up' ? 'bg-green-100 dark:bg-green-500/20 text-green-700 dark:text-green-400' : 'bg-red-100 dark:bg-red-500/20 text-red-600 dark:text-red-400'}`}>
-                                {card.trend === 'up' ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
-                            </div>
-                        </div>
-                        <p className="text-[10px] sm:text-xs uppercase tracking-widest text-base-content/50 dark:text-base-content/50 font-semibold mb-1">
-                            {card.label}
-                        </p>
-                        <p className={`text-lg sm:text-2xl font-bold ${card.valueClass}`}>{card.value}</p>
-                    </div>
-                ))}
-            </div>
+            <SummaryStatCards stats={stats} savingsRate={savingsRate} fmt={fmt} />
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div className="lg:col-span-2 card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-6">
@@ -87,34 +34,25 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
                             <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                                 <defs>
                                     <linearGradient id="colorIncome" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8}/>
-                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
+                                        <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
                                     </linearGradient>
                                     <linearGradient id="colorExpense" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8}/>
-                                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
+                                        <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8} />
+                                        <stop offset="95%" stopColor="#ef4444" stopOpacity={0} />
                                     </linearGradient>
                                 </defs>
                                 <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
                                 <XAxis dataKey="month" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
                                 <YAxis axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
-                                <Tooltip
-                                    contentStyle={{
-                                        backgroundColor: 'rgba(0,0,0,0.8)',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        color: '#fff',
-                                        boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-                                    }}
-                                    formatter={(value) => fmt(value)}
-                                />
+                                <Tooltip contentStyle={{ backgroundColor: 'rgba(0,0,0,0.8)', border: 'none', borderRadius: '8px', color: '#fff', boxShadow: '0 4px 12px rgba(0,0,0,0.15)' }} formatter={(value) => fmt(value)} />
                                 <Legend wrapperStyle={{ paddingTop: '16px' }} />
                                 <Area type="monotone" dataKey="income" stroke="#22c55e" strokeWidth={2} fill="url(#colorIncome)" />
                                 <Area type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={2} fill="url(#colorExpense)" />
                             </AreaChart>
                         </ResponsiveContainer>
                     ) : (
-                        <div className="h-80 flex items-center justify-center text-base-content/40 dark:text-base-content/50">No data available</div>
+                        <div className="h-80 flex items-center justify-center text-base-content/40">No data available</div>
                     )}
                 </div>
 

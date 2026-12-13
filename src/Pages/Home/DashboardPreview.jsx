@@ -1,9 +1,11 @@
 import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
-import { TrendingUp, TrendingDown, Wallet, Target, ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, BarChart, Bar, AreaChart, Area } from 'recharts';
+import { computePreviewData } from './previewUtils';
+import PreviewOverviewCard from './PreviewOverviewCard';
+import PreviewCategoryCharts from './PreviewCategoryCharts';
 
 const DashboardPreview = () => {
     const { user, fmt, fmtCompact } = useContext(AuthContext);
@@ -15,9 +17,7 @@ const DashboardPreview = () => {
     const [isDark, setIsDark] = useState(false);
 
     useEffect(() => {
-        const checkTheme = () => {
-            setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
-        };
+        const checkTheme = () => setIsDark(document.documentElement.getAttribute('data-theme') === 'dark');
         checkTheme();
         const observer = new MutationObserver(checkTheme);
         observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
@@ -25,411 +25,60 @@ const DashboardPreview = () => {
     }, []);
 
     useEffect(() => {
-        if (!user?.email) {
-            return;
-        }
-
-        const fetchStats = async () => {
-            try {
-                const res = await axiosInstance.get(
-                    `/transactions?email=${encodeURIComponent(user.email)}`
-                );
+        if (!user?.email) return;
+        axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`)
+            .then(res => {
                 const data = Array.isArray(res.data) ? res.data : [];
-
-                const s = data.reduce((acc, t) => {
-                    const amt = parseFloat(t.amount) || 0;
-                    if (t.type === 'income') { acc.totalIncome += amt; acc.incomeCount++; }
-                    else if (t.type === 'expense') { acc.totalExpense += amt; acc.expenseCount++; }
-                    acc.transactionCount++;
-                    return acc;
-                }, { totalIncome: 0, totalExpense: 0, balance: 0, transactionCount: 0, incomeCount: 0, expenseCount: 0 });
-
-                s.balance = s.totalIncome - s.totalExpense;
-                setStats(s);
-
-                // Calculate current month stats
-                const now = new Date();
-                const currentMonth = now.getMonth();
-                const currentYear = now.getFullYear();
-                
-                const currentMonthData = data.filter(t => {
-                    const tDate = new Date(t.date);
-                    return tDate.getMonth() === currentMonth && tDate.getFullYear() === currentYear;
-                });
-
-                const cms = currentMonthData.reduce((acc, t) => {
-                    const amt = parseFloat(t.amount) || 0;
-                    if (t.type === 'income') { acc.totalIncome += amt; acc.incomeCount++; }
-                    else if (t.type === 'expense') { acc.totalExpense += amt; acc.expenseCount++; }
-                    acc.transactionCount++;
-                    return acc;
-                }, { totalIncome: 0, totalExpense: 0, balance: 0, transactionCount: 0, incomeCount: 0, expenseCount: 0 });
-
-                cms.balance = cms.totalIncome - cms.totalExpense;
-                setCurrentMonthStats(cms);
-
-                // Monthly data (last 3 months)
-                const monthArray = [];
-                
-                for (let i = 2; i >= 0; i--) {
-                    const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-                    const monthStr = date.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
-                    monthArray.push({ month: monthStr, income: 0, expense: 0, monthNum: date.getMonth(), yearNum: date.getFullYear() });
-                }
-
-                data.forEach(t => {
-                    const tDate = new Date(t.date);
-                    const tMonth = tDate.getMonth();
-                    const tYear = tDate.getFullYear();
-                    const amt = parseFloat(t.amount) || 0;
-                    
-                    monthArray.forEach(m => {
-                        if (m.monthNum === tMonth && m.yearNum === tYear) {
-                            if (t.type === 'income') m.income += amt;
-                            else m.expense += amt;
-                        }
-                    });
-                });
-                
-                setMonthlyData(monthArray);
-
-                // Category expense breakdown (last 3 months)
-                const categoryMap = {};
-                data.filter(t => t.type === 'expense').forEach(t => {
-                    const tDate = new Date(t.date);
-                    const tMonth = tDate.getMonth();
-                    const tYear = tDate.getFullYear();
-                    const amt = parseFloat(t.amount) || 0;
-                    
-                    monthArray.forEach(m => {
-                        if (m.monthNum === tMonth && m.yearNum === tYear) {
-                            const key = t.category || 'Other';
-                            if (!categoryMap[key]) categoryMap[key] = {};
-                            categoryMap[key][m.month] = (categoryMap[key][m.month] || 0) + amt;
-                        }
-                    });
-                });
-
-                // Transform category data for line chart
-                const categoryChartData = monthArray.map(m => ({ month: m.month }));
-                Object.entries(categoryMap).forEach(([category, monthData]) => {
-                    monthArray.forEach(m => {
-                        categoryChartData.find(c => c.month === m.month)[category] = monthData[m.month] || 0;
-                    });
-                });
-                setCategoryExpenseData(categoryChartData);
-            } catch {
-                // Ignore preview fetch errors
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchStats();
+                const computed = computePreviewData(data);
+                setStats(computed.stats);
+                setCurrentMonthStats(computed.currentMonthStats);
+                setMonthlyData(computed.monthlyData);
+                setCategoryExpenseData(computed.categoryExpenseData);
+            })
+            .catch(() => {})
+            .finally(() => setLoading(false));
     }, [user?.email]);
 
-    const fmtAxis = v => fmtCompact(v);
+    if (!user) return null;
 
-    if (!user) {
-        return null;
-    }
-
-    if (loading) {
-        return (
-            <section className="relative bg-base-100 px-4 py-10 sm:py-24 lg:px-10 overflow-hidden">
-                <div className="absolute inset-0 overflow-hidden pointer-events-none">
-                    <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-blue-600/5 blur-3xl" />
-                    <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-cyan-600/5 blur-3xl" />
+    if (loading) return (
+        <section className="relative bg-base-100 px-4 py-10 sm:py-24 lg:px-10 overflow-hidden">
+            <div className="relative max-w-7xl mx-auto">
+                <div className="text-center mb-8 sm:mb-16">
+                    <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-blue-600 font-bold">Dashboard Preview</p>
+                    <h2 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-2 sm:mt-4">Financial Snapshot</h2>
                 </div>
-                <div className="relative max-w-7xl mx-auto">
-                    <div className="text-center mb-8 sm:mb-16">
-                        <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-blue-600 font-bold">
-                            Dashboard Preview
-                        </p>
-                        <h2 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-2 sm:mt-4">Financial Snapshot</h2>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse mb-8">
-                        {[...Array(4)].map((_, i) => (
-                            <div key={i} className="card bg-base-200 p-6 h-40 rounded-2xl"></div>
-                        ))}
-                    </div>
-                    <div className="card bg-base-200 p-6 h-96 animate-pulse rounded-2xl"></div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse mb-8">
+                    {[...Array(4)].map((_, i) => <div key={i} className="card bg-base-200 p-6 h-40 rounded-2xl"></div>)}
                 </div>
-            </section>
-        );
-    }
+                <div className="card bg-base-200 p-6 h-96 animate-pulse rounded-2xl"></div>
+            </div>
+        </section>
+    );
 
-    if (!stats) {
-        return null;
-    }
+    if (!stats) return null;
 
     return (
         <section className="relative bg-base-100 px-4 py-10 sm:py-24 lg:px-10 overflow-hidden">
-            {/* Gradient Background */}
             <div className="absolute inset-0 overflow-hidden pointer-events-none">
                 <div className="absolute -top-40 -right-40 w-80 h-80 rounded-full bg-blue-600/5 blur-3xl" />
                 <div className="absolute -bottom-40 -left-40 w-80 h-80 rounded-full bg-cyan-600/5 blur-3xl" />
             </div>
 
             <div className="relative max-w-7xl mx-auto">
-                {/* Header */}
                 <div className="text-center mb-8 sm:mb-16">
-                    <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-blue-600 font-bold">
-                        Dashboard Preview
-                    </p>
+                    <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-blue-600 font-bold">Dashboard Preview</p>
                     <h2 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-2 sm:mt-4">Financial Snapshot</h2>
-                    <p className="mt-2 sm:mt-4 text-xs sm:text-base text-base-content/60 max-w-2xl mx-auto">
-                        Real-time overview of your finances
-                    </p>
+                    <p className="mt-2 sm:mt-4 text-xs sm:text-base text-base-content/60 max-w-2xl mx-auto">Real-time overview of your finances</p>
                 </div>
 
-                {/* Stats Pie Chart Card */}
-                <div className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-8 mb-6 sm:mb-8 rounded-2xl">
-                    <div className="mb-6 sm:mb-8">
-                        <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-base-content dark:text-base-content/90">Financial Overview</h3>
-                        <p className="text-xs sm:text-sm text-base-content/60 dark:text-base-content/50 mt-1 sm:mt-2">Last 3 Months - Income & Expense Trends</p>
-                    </div>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                        {/* Stacked Area Chart */}
-                        <div className="flex items-center justify-center">
-                            {monthlyData.length > 0 ? (
-                                <ResponsiveContainer width="100%" height={300}>
-                                    <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                                        <defs>
-                                            <linearGradient id="colorIncomePrev" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#22c55e" stopOpacity={0.8}/>
-                                                <stop offset="95%" stopColor="#22c55e" stopOpacity={0}/>
-                                            </linearGradient>
-                                            <linearGradient id="colorExpensePrev" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#ef4444" stopOpacity={0.8}/>
-                                                <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
-                                            </linearGradient>
-                                        </defs>
-                                        <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
-                                        <XAxis dataKey="month" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
-                                        <YAxis axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.6)'} style={{ fontSize: '12px' }} />
-                                        <Tooltip
-                                            contentStyle={{
-                                                backgroundColor: 'rgba(0,0,0,0.8)',
-                                                border: 'none',
-                                                borderRadius: '8px',
-                                                color: '#fff',
-                                                boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
-                                            }}
-                                            formatter={(value) => fmt(value)}
-                                        />
-                                        <Legend wrapperStyle={{ paddingTop: '16px' }} />
-                                        <Area type="monotone" dataKey="income" stroke="#22c55e" strokeWidth={2} fill="url(#colorIncomePrev)" />
-                                        <Area type="monotone" dataKey="expense" stroke="#ef4444" strokeWidth={2} fill="url(#colorExpensePrev)" />
-                                    </AreaChart>
-                                </ResponsiveContainer>
-                            ) : (
-                                <div className="flex items-center justify-center h-80 text-base-content/50">
-                                    <p>No data available for last 3 months</p>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Stats Details */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            {[
-                                {
-                                    label: 'Current Balance',
-                                    value: fmt(currentMonthStats?.balance || 0),
-                                    icon: <Wallet size={24} className="text-white" />,
-                                    iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600',
-                                    valueClass: (currentMonthStats?.balance || 0) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400'
-                                },
-                                {
-                                    label: 'Month Income',
-                                    value: fmt(currentMonthStats?.totalIncome || 0),
-                                    icon: <TrendingUp size={24} className="text-white" />,
-                                    iconBg: 'bg-linear-to-br from-green-600 to-teal-600',
-                                    valueClass: 'text-green-600 dark:text-green-400'
-                                },
-                                {
-                                    label: 'Month Expense',
-                                    value: fmt(currentMonthStats?.totalExpense || 0),
-                                    icon: <TrendingDown size={24} className="text-white" />,
-                                    iconBg: 'bg-linear-to-br from-red-600 to-orange-600',
-                                    valueClass: 'text-red-500 dark:text-red-400'
-                                },
-                                {
-                                    label: 'Savings Rate',
-                                    value: `${(currentMonthStats?.totalIncome || 0) > 0 ? Math.round(((currentMonthStats?.balance || 0) / (currentMonthStats?.totalIncome || 1)) * 100) : 0}%`,
-                                    icon: <Target size={24} className="text-white" />,
-                                    iconBg: 'bg-linear-to-br from-purple-600 to-pink-600',
-                                    valueClass: 'text-purple-600 dark:text-purple-400'
-                                },
-                            ].map((card, i) => (
-                                <div key={i} className="group relative bg-base-100 dark:bg-base-100/50 border border-base-content/10 dark:border-base-content/20 shadow-sm hover:shadow-lg transition-all duration-300 p-4 rounded-xl overflow-hidden">
-                                    <div className="absolute inset-0 bg-linear-to-br from-white/0 to-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                                    <div className="relative">
-                                        <div className="flex items-start justify-between mb-3">
-                                            <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${card.iconBg} shadow-lg`}>
-                                                {card.icon}
-                                            </div>
-                                        </div>
-                                        <p className="text-xs uppercase tracking-widest text-base-content/50 dark:text-base-content/50 font-bold mb-1">
-                                            {card.label}
-                                        </p>
-                                        <p className={`text-xl font-bold ${card.valueClass}`}>{card.value}</p>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Chart and Transaction Summary Side by Side */}
+                <PreviewOverviewCard monthlyData={monthlyData} currentMonthStats={currentMonthStats} isDark={isDark} fmt={fmt} fmtAxis={fmtCompact} />
                 {monthlyData.length > 0 && categoryExpenseData.length > 0 && (
-                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-                        {/* Expense Breakdown Chart - Left Side (2 columns) */}
-                        <div className="lg:col-span-2 card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-8 rounded-2xl">
-                            <div className="mb-6 sm:mb-8">
-                                <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-base-content dark:text-base-content/90">Expense Breakdown by Category</h3>
-                                <p className="text-xs sm:text-sm text-base-content/60 dark:text-base-content/50 mt-1 sm:mt-2">Last 3 months category trends</p>
-                            </div>
-                            {Object.keys(categoryExpenseData[0] || {}).filter(key => key !== 'month').length > 0 ? (
-                                <>
-                                    {/* Desktop - Horizontal Bar Chart */}
-                                    <div className="hidden lg:block">
-                                        <ResponsiveContainer width="100%" height={450}>
-                                            <BarChart 
-                                                data={categoryExpenseData} 
-                                                margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
-                                            >
-                                                <CartesianGrid vertical={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
-                                                <XAxis dataKey="month" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '13px', fontWeight: '500' }} />
-                                                <YAxis axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '13px' }} />
-                                                <Tooltip 
-                                                    contentStyle={{ 
-                                                        backgroundColor: 'rgba(0,0,0,0.9)', 
-                                                        border: 'none', 
-                                                        borderRadius: '12px', 
-                                                        color: '#fff',
-                                                        boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
-                                                        padding: '12px 16px'
-                                                    }} 
-                                                    formatter={(value) => fmt(value)}
-                                                    labelStyle={{ color: '#fff', fontSize: '13px', fontWeight: '600' }}
-                                                />
-                                                <Legend wrapperStyle={{ paddingTop: '24px' }} />
-                                                {Object.keys(categoryExpenseData[0] || {}).filter(key => key !== 'month').map((category, idx) => {
-                                                    const colors = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e', '#06b6d4', '#0ea5e9', '#3b82f6', '#8b5cf6', '#ec4899'];
-                                                    return (
-                                                        <Bar 
-                                                            key={category}
-                                                            dataKey={category} 
-                                                            fill={colors[idx % colors.length]}
-                                                            radius={[8, 8, 0, 0]}
-                                                            isAnimationActive={true}
-                                                        />
-                                                    );
-                                                })}
-                                            </BarChart>
-                                        </ResponsiveContainer>
-                                    </div>
-
-                                    {/* Mobile - Horizontal Bar Chart */}
-                                    <div className="lg:hidden">
-                                        <ResponsiveContainer width="100%" height={450}>
-                                            <BarChart 
-                                                data={categoryExpenseData} 
-                                                margin={{ top: 20, right: 30, left: 0, bottom: 20 }}
-                                                layout="vertical"
-                                            >
-                                                <CartesianGrid horizontal={false} strokeDasharray="3 3" stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.08)'} />
-                                                <XAxis type="number" axisLine={false} tickLine={false} tickFormatter={fmtAxis} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '12px' }} />
-                                                <YAxis dataKey="month" type="category" axisLine={false} tickLine={false} stroke={isDark ? 'rgba(255,255,255,0.6)' : 'rgba(0,0,0,0.5)'} style={{ fontSize: '12px' }} width={50} />
-                                                <Tooltip 
-                                                    contentStyle={{ 
-                                                        backgroundColor: 'rgba(0,0,0,0.9)', 
-                                                        border: 'none', 
-                                                        borderRadius: '12px', 
-                                                        color: '#fff',
-                                                        boxShadow: '0 8px 32px rgba(0,0,0,0.2)',
-                                                        padding: '12px 16px'
-                                                    }} 
-                                                    formatter={(value) => fmt(value)}
-                                                    labelStyle={{ color: '#fff', fontSize: '12px', fontWeight: '600' }}
-                                                />
-                                                <Legend 
-                                                    layout="horizontal"
-                                                    wrapperStyle={{ paddingTop: '24px', fontSize: '12px', width: '100%', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '8px' }} 
-                                                />
-                                                {Object.keys(categoryExpenseData[0] || {}).filter(key => key !== 'month').map((category, idx) => {
-                                                    const colors = ['#ef4444', '#f97316', '#eab308', '#84cc16', '#22c55e', '#06b6d4', '#0ea5e9', '#3b82f6', '#8b5cf6', '#ec4899'];
-                                                    return (
-                                                        <Bar 
-                                                            key={category}
-                                                            dataKey={category} 
-                                                            fill={colors[idx % colors.length]}
-                                                            radius={[0, 8, 8, 0]}
-                                                            isAnimationActive={true}
-                                                        />
-                                                    );
-                                                })}
-                                            </BarChart>
-                                        </ResponsiveContainer>
-                                    </div>
-                                </>
-                            ) : (
-                                <div className="flex items-center justify-center h-80 text-base-content/50 dark:text-base-content/40">
-                                    <p>No expense data available for the last 3 months</p>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Transaction Summary Card - Right Side (1 column) */}
-                        <div className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-8 rounded-2xl">
-                            <h3 className="text-lg sm:text-xl lg:text-2xl font-bold text-base-content dark:text-base-content/90 mb-4 sm:mb-6">Transaction Summary</h3>
-                            <div className="flex flex-col gap-6">
-                                {[
-                                    {
-                                        icon: <Wallet size={20} className="text-white" />,
-                                        bg: 'bg-linear-to-br from-blue-600 to-cyan-600',
-                                        label: 'Total Transactions',
-                                        value: stats.transactionCount,
-                                        subtext: 'All recorded transactions'
-                                    },
-                                    {
-                                        icon: <TrendingUp size={20} className="text-white" />,
-                                        bg: 'bg-linear-to-br from-green-600 to-teal-600',
-                                        label: 'Income Entries',
-                                        value: stats.incomeCount,
-                                        subtext: `Avg: ${fmt(stats.totalIncome / (stats.incomeCount || 1))}`
-                                    },
-                                    {
-                                        icon: <TrendingDown size={20} className="text-white" />,
-                                        bg: 'bg-linear-to-br from-red-600 to-orange-600',
-                                        label: 'Expense Entries',
-                                        value: stats.expenseCount,
-                                        subtext: `Avg: ${fmt(stats.totalExpense / (stats.expenseCount || 1))}`
-                                    },
-                                ].map((item, idx) => (
-                                    <div key={idx} className="flex flex-col items-start pb-4 border-b border-base-content/10 last:border-b-0 last:pb-0">
-                                        <div className={`w-12 h-12 rounded-xl ${item.bg} flex items-center justify-center mb-3 shadow-lg`}>
-                                            {item.icon}
-                                        </div>
-                                        <p className="text-xs uppercase tracking-widest text-base-content/60 dark:text-base-content/50 font-bold mb-1">
-                                            {item.label}
-                                        </p>
-                                        <p className="text-2xl font-bold text-base-content dark:text-base-content/90 mb-1">{item.value}</p>
-                                        <p className="text-xs text-base-content/50 dark:text-base-content/50">{item.subtext}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+                    <PreviewCategoryCharts categoryExpenseData={categoryExpenseData} stats={stats} isDark={isDark} fmt={fmt} fmtAxis={fmtCompact} />
                 )}
 
-                {/* CTA Section */}
                 <div className="text-center">
-                    <Link
-                        to="/dashboard/dashboardhome"
-                        className="btn bg-linear-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 px-8 py-3 h-auto"
-                    >
+                    <Link to="/dashboard/dashboardhome" className="btn bg-linear-to-r from-blue-600 to-cyan-600 hover:from-blue-700 hover:to-cyan-700 text-white font-bold rounded-lg shadow-lg hover:shadow-xl hover:-translate-y-1 transition-all duration-300 px-8 py-3 h-auto">
                         <span>View Full Dashboard</span>
                         <ArrowUpRight size={18} />
                     </Link>
