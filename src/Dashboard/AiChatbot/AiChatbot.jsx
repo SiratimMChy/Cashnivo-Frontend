@@ -19,18 +19,18 @@ const AiChatbot = () => {
     const messagesEndRef = useRef(null);
 
     useEffect(() => {
-        if (!isOpen || !user?.email || loadedEmail === user.email) return;
+        if (!isOpen || !user?.email) return;
         let isActive = true;
-
         axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`)
             .then(res => { if (isActive) setTransactions(Array.isArray(res.data) ? res.data : []); })
             .catch(() => {});
 
-        axiosInstance.get(`/chats?email=${encodeURIComponent(user.email)}`)
-            .then(res => { if (isActive && res.data?.length > 0) setMessages(res.data); })
-            .catch(() => {})
-            .finally(() => { if (isActive) setLoadedEmail(user.email); });
-
+        if (loadedEmail !== user.email) {
+            axiosInstance.get(`/chats?email=${encodeURIComponent(user.email)}`)
+                .then(res => { if (isActive && res.data?.length > 0) setMessages(res.data); })
+                .catch(() => {})
+                .finally(() => { if (isActive) setLoadedEmail(user.email); });
+        }
         return () => { isActive = false; };
     }, [isOpen, user?.email, loadedEmail]);
 
@@ -57,8 +57,14 @@ const AiChatbot = () => {
         axiosInstance.post('/chats', { email: user.email, messages: newMessagesUser }).catch(() => {});
 
         try {
+            let latestTransactions = transactions;
+            if (latestTransactions.length === 0 && user?.email) {
+                const txRes = await axiosInstance.get(`/transactions?email=${encodeURIComponent(user.email)}`).catch(() => ({ data: [] }));
+                latestTransactions = Array.isArray(txRes.data) ? txRes.data : [];
+                setTransactions(latestTransactions);
+            }
             const messagesPayload = [
-                { role: 'system', content: buildChatbotSystemPrompt(transactions) },
+                { role: 'system', content: buildChatbotSystemPrompt(latestTransactions) },
                 ...newMessagesUser.map(m => ({ role: m.role === 'model' ? 'assistant' : 'user', content: m.content }))
             ];
             const response = await axios.post(
@@ -66,7 +72,8 @@ const AiChatbot = () => {
                 { model: 'openai/gpt-oss-120b', messages: messagesPayload },
                 { headers: { 'Authorization': `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`, 'Content-Type': 'application/json' } }
             );
-            const botText = response.data.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
+            const rawBotText = response.data.choices[0]?.message?.content || "I'm sorry, I couldn't generate a response.";
+            const botText = rawBotText.replace(/\s*[—–]\s*/g, ', ');
             const newMessagesBot = [...newMessagesUser, { role: 'model', content: botText }];
             setMessages(newMessagesBot);
             axiosInstance.post('/chats', { email: user.email, messages: newMessagesBot }).catch(() => {});
