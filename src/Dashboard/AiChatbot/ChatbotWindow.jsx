@@ -1,6 +1,13 @@
 import { X, Send, Bot, User, Trash2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
+const SUGGESTED_QUESTIONS = [
+    "Where is most of my money going?",
+    "Am I overspending in any category?",
+    "How can I save more this month?",
+    "How is my income vs. expense balance looking?",
+];
+
 const ChatbotWindow = ({ messages, isLoading, input, setInput, handleSend, handleClearChat, onClose, messagesEndRef }) => {
     return (
         <div className="absolute bottom-16 right-0 w-[calc(100vw-3rem)] sm:w-[400px] h-[75vh] max-h-[600px] sm:h-[500px] bg-base-100 dark:bg-base-200 border border-base-content/10 dark:border-base-content/20 shadow-2xl rounded-2xl flex flex-col overflow-hidden mb-4 animate-in slide-in-from-bottom-2 fade-in duration-200">
@@ -34,6 +41,23 @@ const ChatbotWindow = ({ messages, isLoading, input, setInput, handleSend, handl
                         </div>
                     </div>
                 ))}
+                {messages.length === 1 && !isLoading && (
+                    <div className="pt-1 space-y-1.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-base-content/50">Suggested questions</p>
+                        <div className="flex flex-wrap gap-1.5">
+                            {SUGGESTED_QUESTIONS.map((q) => (
+                                <button
+                                    key={q}
+                                    type="button"
+                                    onClick={() => handleSend(q)}
+                                    className="text-left text-xs px-3 py-1.5 rounded-lg bg-base-200 dark:bg-base-300/50 border border-base-content/10 hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 transition-colors cursor-pointer"
+                                >
+                                    {q}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                )}
                 {isLoading && (
                     <div className="flex gap-3">
                         <div className="w-8 h-8 rounded-full bg-base-300 flex items-center justify-center shrink-0 text-base-content/70"><Bot size={16} /></div>

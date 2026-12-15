@@ -45,10 +45,11 @@ const AiChatbot = () => {
         }
     };
 
-    const handleSend = async () => {
-        if (!input.trim()) return;
-        const userText = input.trim();
-        setInput('');
+    const handleSend = async (customText) => {
+        const rawText = typeof customText === 'string' ? customText : input;
+        if (!rawText.trim() || isLoading) return;
+        const userText = rawText.trim();
+        if (typeof customText !== 'string') setInput('');
 
         const newMessagesUser = [...messages, { role: 'user', content: userText }];
         setMessages(newMessagesUser);
