@@ -1,13 +1,24 @@
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useMemo } from "react";
 import { AuthContext } from "../../Provider/AuthProvider";
 import axios from "axios";
 import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-toastify";
+import { Calendar } from "lucide-react";
 import FinancialSummary from "./components/FinancialSummary";
+import FinancialHealthCard from "./components/FinancialHealthCard";
 import InsightsActions from "./components/InsightsActions";
 import RecentTransactions from "./components/RecentTransactions";
 import { computeDashboardData } from "./components/computeDashboardData";
 import { FaStar, FaThumbsUp, FaChartLine } from "react-icons/fa";
+
+const TIME_RANGES = [
+    { value: '1m', label: 'This Month' },
+    { value: '2m', label: 'Last 2 Months' },
+    { value: '4m', label: 'Last 4 Months' },
+    { value: '6m', label: 'Last 6 Months' },
+    { value: '12m', label: 'Last 1 Year' },
+    { value: 'all', label: 'All Time' },
+];
 
 const getSavingsMessage = (rate) => {
     if (rate >= 20) return <span className="flex items-center gap-1 text-yellow-500"><FaStar /> <span className="text-base-content dark:text-base-content/90">Great savings rate!</span></span>;
@@ -17,40 +28,28 @@ const getSavingsMessage = (rate) => {
 
 const DashboardHome = () => {
     const { user, fmt, fmtCompact } = useContext(AuthContext);
-    const [transactions, setTransactions] = useState([]);
+    const [allTransactions, setAllTransactions] = useState([]);
+    const [timeRange, setTimeRange] = useState('4m');
     const [loading, setLoading] = useState(true);
-    const [stats, setStats] = useState({ totalIncome: 0, totalExpense: 0, balance: 0, transactionCount: 0, incomeCount: 0, expenseCount: 0 });
-    const [monthlyData, setMonthlyData] = useState([]);
-    const [categoryData, setCategoryData] = useState([]);
-    const [insights, setInsights] = useState({ topCategory: '', topCategoryAmount: 0, avgDailyExpense: 0, savingsMessage: '' });
 
     useEffect(() => {
         if (!user?.email) return;
         const controller = new AbortController();
-
         axiosInstance.get(`/transactions?email=${user.email}`, { signal: controller.signal })
-            .then(res => {
-                const data = Array.isArray(res.data) ? res.data : [];
-                const computed = computeDashboardData(data);
-                setStats(computed.stats);
-                setTransactions(data);
-                setMonthlyData(computed.monthlyData);
-                setCategoryData(computed.categoryData);
-                setInsights({
-                    topCategory: computed.topCategory,
-                    topCategoryAmount: computed.topCategoryAmount,
-                    avgDailyExpense: computed.avgDailyExpense,
-                    savingsMessage: getSavingsMessage(computed.savingsRate),
-                });
-            })
-            .catch(err => {
-                if (!axios.isCancel(err)) toast.error('Unable to sync financial data from server.');
-            })
+            .then(res => setAllTransactions(Array.isArray(res.data) ? res.data : []))
+            .catch(err => { if (!axios.isCancel(err)) toast.error('Unable to sync financial data from server.'); })
             .finally(() => setLoading(false));
-
         return () => controller.abort();
     }, [user?.email]);
 
+    const computed = useMemo(() => computeDashboardData(allTransactions, timeRange), [allTransactions, timeRange]);
+    const rangeLabel = TIME_RANGES.find(r => r.value === timeRange)?.label || 'Last 4 Months';
+    const insights = {
+        topCategory: computed.topCategory,
+        topCategoryAmount: computed.topCategoryAmount,
+        avgDailyExpense: computed.avgDailyExpense,
+        savingsMessage: getSavingsMessage(computed.savingsRate),
+    };
     const fmtDate = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
     if (loading) return (
@@ -71,16 +70,25 @@ const DashboardHome = () => {
     return (
         <div className="min-h-screen bg-base-100 px-3 py-6 sm:px-6 lg:px-10">
             <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
-                <div>
-                    <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Cashnivo</p>
-                    <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Dashboard</h1>
-                    <p className="mt-1.5 text-xs sm:text-base text-base-content/60">
-                        Welcome back, <span className="font-semibold text-base-content">{user?.displayName || 'User'}</span>!
-                    </p>
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Cashnivo</p>
+                        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Dashboard</h1>
+                        <p className="mt-1.5 text-xs sm:text-base text-base-content/60">
+                            Welcome back, <span className="font-semibold text-base-content">{user?.displayName || 'User'}</span>!
+                        </p>
+                    </div>
+                    <div className="flex items-center gap-2 bg-base-200 border border-base-content/10 rounded-xl px-3 py-2 self-start sm:self-auto">
+                        <Calendar size={15} className="text-blue-600 shrink-0" />
+                        <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)} className="bg-transparent text-xs sm:text-sm font-semibold text-base-content focus:outline-none cursor-pointer" aria-label="Dashboard time range">
+                            {TIME_RANGES.map(r => <option key={r.value} value={r.value} className="bg-base-100 text-base-content">{r.label}</option>)}
+                        </select>
+                    </div>
                 </div>
-                <FinancialSummary stats={stats} monthlyData={monthlyData} categoryData={categoryData} fmt={fmt} transactions={transactions} />
-                <InsightsActions insights={insights} monthlyData={monthlyData} fmt={fmt} />
-                <RecentTransactions transactions={transactions} fmt={fmt} fmtCompact={fmtCompact} fmtDate={fmtDate} />
+                <FinancialSummary stats={computed.stats} monthlyData={computed.monthlyData} categoryData={computed.categoryData} fmt={fmt} transactions={computed.filteredTransactions} rangeLabel={rangeLabel} />
+                <FinancialHealthCard healthData={computed.healthData} />
+                <InsightsActions insights={insights} monthlyData={computed.monthlyData} fmt={fmt} />
+                <RecentTransactions transactions={computed.filteredTransactions} fmt={fmt} fmtCompact={fmtCompact} fmtDate={fmtDate} />
             </div>
         </div>
     );

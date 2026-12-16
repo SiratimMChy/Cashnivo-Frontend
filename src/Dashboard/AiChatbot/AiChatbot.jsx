@@ -33,11 +33,9 @@ const AiChatbot = () => {
         }
         return () => { isActive = false; };
     }, [isOpen, user?.email, loadedEmail]);
-
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [messages]);
-
     const handleClearChat = () => {
         setMessages(DEFAULT_MESSAGE);
         if (user?.email) {

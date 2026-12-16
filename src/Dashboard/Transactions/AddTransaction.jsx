@@ -14,7 +14,7 @@ const AddTransaction = () => {
     const [transactions, setTransactions] = useState([]);
     const [loadingCategories, setLoadingCategories] = useState(true);
     const [formData, setFormData] = useState({
-        type: 'expense', amount: '', category: '', date: new Date().toISOString().split('T')[0], description: '',
+        type: 'expense', amount: '', category: '', date: new Date().toLocaleDateString('en-CA'), description: '',
     });
 
     useEffect(() => {

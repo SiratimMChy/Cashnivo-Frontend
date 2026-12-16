@@ -4,7 +4,7 @@ import { AuthContext } from "../../../Provider/AuthProvider";
 import ExpenseBreakdownCard from "./ExpenseBreakdownCard";
 import SummaryStatCards from "./SummaryStatCards";
 
-const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions }) => {
+const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions, rangeLabel = 'Last 4 Months' }) => {
     const { fmtCompact } = useContext(AuthContext);
     const savingsRate = stats.totalIncome > 0 ? Math.round((stats.balance / stats.totalIncome) * 100) : 0;
     const [isDark, setIsDark] = useState(false);
@@ -28,7 +28,7 @@ const FinancialSummary = ({ stats, monthlyData, categoryData, fmt, transactions 
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <div className="lg:col-span-2 card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-6">
-                    <h3 className="font-bold text-base-content dark:text-base-content/90 mb-4 text-base sm:text-lg">Income vs Expense (3 Months)</h3>
+                    <h3 className="font-bold text-base-content dark:text-base-content/90 mb-4 text-base sm:text-lg">Income vs Expense ({rangeLabel})</h3>
                     {monthlyData.length > 0 ? (
                         <ResponsiveContainer width="100%" height={300}>
                             <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
