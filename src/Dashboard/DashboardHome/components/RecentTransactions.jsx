@@ -4,15 +4,15 @@ import RecentTransactionItem from "./RecentTransactionItem";
 
 const RecentTransactions = ({ transactions, fmt, fmtCompact, fmtDate }) => {
     return (
-        <div className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-2 mb-6">
-                <div>
-                    <h3 className="font-bold text-base-content dark:text-base-content/90 text-base sm:text-lg">Recent Transactions</h3>
-                    <p className="text-[10px] sm:text-xs text-base-content/50 mt-1">{transactions.length} total records</p>
+        <div className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-3.5 sm:p-6">
+            <div className="flex items-center justify-between gap-2 mb-5 sm:mb-6">
+                <div className="min-w-0">
+                    <h3 className="font-bold text-base-content dark:text-base-content/90 text-[13px] sm:text-lg whitespace-nowrap">Recent Transactions</h3>
+                    <p className="text-[10px] sm:text-xs text-base-content/50 mt-0.5 sm:mt-1">{transactions.length} total records</p>
                 </div>
                 <Link
                     to="/dashboard/transactions"
-                    className="text-[11px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 border border-blue-200 dark:border-blue-500/30 hover:border-blue-400 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg transition-all whitespace-nowrap bg-blue-50 dark:bg-blue-500/10"
+                    className="text-[10px] sm:text-xs font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 border border-blue-200 dark:border-blue-500/30 hover:border-blue-400 px-2 sm:px-3 py-1 sm:py-2 rounded-lg transition-all whitespace-nowrap shrink-0 bg-blue-50 dark:bg-blue-500/10"
                 >
                     View all →
                 </Link>

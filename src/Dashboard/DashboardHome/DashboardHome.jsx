@@ -3,13 +3,12 @@ import { AuthContext } from "../../Provider/AuthProvider";
 import axios from "axios";
 import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-toastify";
-import { Calendar } from "lucide-react";
+import { Calendar, Sparkles, ThumbsUp, TrendingUp } from "lucide-react";
 import FinancialSummary from "./components/FinancialSummary";
 import FinancialHealthCard from "./components/FinancialHealthCard";
 import InsightsActions from "./components/InsightsActions";
 import RecentTransactions from "./components/RecentTransactions";
 import { computeDashboardData } from "./components/computeDashboardData";
-import { FaStar, FaThumbsUp, FaChartLine } from "react-icons/fa";
 
 const TIME_RANGES = [
     { value: '1m', label: 'This Month' },
@@ -21,9 +20,10 @@ const TIME_RANGES = [
 ];
 
 const getSavingsMessage = (rate) => {
-    if (rate >= 20) return <span className="flex items-center gap-1 text-yellow-500"><FaStar /> <span className="text-base-content dark:text-base-content/90">Great savings rate!</span></span>;
-    if (rate >= 10) return <span className="flex items-center gap-1 text-blue-500"><FaThumbsUp /> <span className="text-base-content dark:text-base-content/90">Good progress</span></span>;
-    return <span className="flex items-center gap-1 text-green-500"><FaChartLine /> <span className="text-base-content dark:text-base-content/90">Keep improving</span></span>;
+    const iconBox = "w-7 h-7 rounded-lg bg-linear-to-br from-blue-600 to-cyan-600 text-white flex items-center justify-center shrink-0";
+    if (rate >= 20) return <span className="flex items-center gap-2.5"><span className={iconBox}><Sparkles size={14} /></span><span>Great savings rate!</span></span>;
+    if (rate >= 10) return <span className="flex items-center gap-2.5"><span className={iconBox}><ThumbsUp size={14} /></span><span>Good progress!</span></span>;
+    return <span className="flex items-center gap-2.5"><span className={iconBox}><TrendingUp size={14} /></span><span>Keep improving</span></span>;
 };
 
 const DashboardHome = () => {

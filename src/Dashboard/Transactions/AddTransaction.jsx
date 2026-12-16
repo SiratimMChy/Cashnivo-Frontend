@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
@@ -8,13 +8,14 @@ import AddTransactionForm from './AddTransactionForm';
 const AddTransaction = () => {
     const { user } = useContext(AuthContext);
     const navigate = useNavigate();
-
+    const [searchParams] = useSearchParams();
+    const initialType = searchParams.get('type') === 'income' ? 'income' : 'expense';
     const [categories, setCategories] = useState([]);
     const [budgets, setBudgets] = useState([]);
     const [transactions, setTransactions] = useState([]);
     const [loadingCategories, setLoadingCategories] = useState(true);
     const [formData, setFormData] = useState({
-        type: 'expense', amount: '', category: '', date: new Date().toLocaleDateString('en-CA'), description: '',
+        type: initialType, amount: '', category: '', date: new Date().toLocaleDateString('en-CA'), description: '',
     });
 
     useEffect(() => {
@@ -45,7 +46,6 @@ const AddTransaction = () => {
     const categoryOptions = categories.filter(c => c.type === formData.type).map(c => c.name);
     const handleChange = (e) => setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
     const handleTypeChange = (type) => setFormData(prev => ({ ...prev, type, category: categories.find(c => c.type === type)?.name || '' }));
-
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (!formData.amount || !formData.category || !formData.date) return toast.error('Amount, category and date are required.');

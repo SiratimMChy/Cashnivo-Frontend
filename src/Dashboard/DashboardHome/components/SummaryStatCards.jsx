@@ -35,7 +35,7 @@ const SummaryStatCards = ({ stats, savingsRate, fmt }) => {
     return (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {cards.map((card, i) => (
-                <div key={i} className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-4 sm:p-5 hover:shadow-md transition-shadow duration-200">
+                <div key={i} className="card bg-base-200 dark:bg-base-200/50 border border-base-content/10 dark:border-base-content/20 shadow-sm p-3.5 sm:p-5 hover:shadow-md transition-shadow duration-200">
                     <div className="flex items-start justify-between mb-3">
                         <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${card.iconBg}`}>
                             {card.icon}
