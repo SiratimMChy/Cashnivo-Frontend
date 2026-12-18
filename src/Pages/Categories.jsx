@@ -4,6 +4,7 @@ import { toast } from 'react-toastify';
 import { AuthContext } from '../Provider/AuthProvider';
 import CategoryListCard from './components/CategoryListCard';
 import CategoryAddCard from './components/CategoryAddCard';
+import PageLoader from '../Components/PageLoader/PageLoader';
 
 const Categories = () => {
     const { user } = useContext(AuthContext);
@@ -67,14 +68,14 @@ const Categories = () => {
 
     const handleTabSwitch = (tab) => { setActiveTab(tab); setEditingId(null); setEditName(''); setCategoryName(''); };
 
-    if (loading) return <div className="flex justify-center items-center min-h-screen"><span className="loading loading-spinner loading-lg"></span></div>;
+    if (loading) return <PageLoader message="Loading categories..." />;
 
     return (
         <div className="min-h-screen bg-base-100 px-4 py-8 lg:px-10 overflow-x-hidden">
             <div className="max-w-7xl mx-auto">
                 <div className="mb-6 sm:mb-8">
                     <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Cashnivo</p>
-                    <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Manage Categories</h1>
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-base-content mt-1">Manage Categories</h1>
                     <p className="mt-1.5 sm:mt-2 text-xs sm:text-base text-base-content/70 max-w-2xl">Add, edit, and delete categories so your expense tracker stays organised.</p>
                 </div>
 

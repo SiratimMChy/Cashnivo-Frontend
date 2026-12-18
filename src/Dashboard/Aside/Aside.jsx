@@ -2,6 +2,7 @@ import { signOut } from 'firebase/auth';
 import { LogOut, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, Link, NavLink } from 'react-router';
+import { toast } from 'react-toastify';
 import auth from '../../firebase/firebase.config';
 import logo from '../../assets/logo.png';
 import { asideNavLinks } from './asideLinks';
@@ -12,8 +13,9 @@ const Aside = () => {
     const [isOpen, setIsOpen] = useState(false);
 
     const handleLogout = () => {
+        navigate('/');
         signOut(auth);
-        navigate('/login');
+        toast.success('Successfully logged out!');
     };
 
     const activeClass = 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-sm';
@@ -55,7 +57,7 @@ const Aside = () => {
                 <div className="p-2 border-t border-base-content/10 bg-base-100 shrink-0">
                     <button
                         onClick={handleLogout}
-                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-base-content hover:bg-red-50 dark:hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400 border border-base-content/10 hover:border-red-200 dark:hover:border-red-500/30 transition-all duration-200 ${!isOpen ? 'justify-center' : ''}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium text-base-content hover:bg-blue-50 dark:hover:bg-blue-500/10 hover:text-blue-600 dark:hover:text-blue-400 border border-base-content/10 hover:border-blue-300 dark:hover:border-blue-500/30 transition-all duration-200 ${!isOpen ? 'justify-center' : ''}`}
                     >
                         <LogOut size={18} />
                         {isOpen && <span>Logout</span>}

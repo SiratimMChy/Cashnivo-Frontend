@@ -37,7 +37,7 @@ const Features = () => {
 
                     {/* card 2 */}
                     <div className="card bg-base-200 border border-base-content/10 shadow-sm p-4 sm:p-6 hover:shadow-lg hover:-translate-y-2 transition-all duration-300 group">
-                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-linear-to-r from-purple-600 to-pink-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
+                        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-linear-to-r from-blue-600 to-cyan-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
                             <FolderOpen className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                         </div>
                         <h3 className="text-lg sm:text-xl lg:text-2xl font-bold mb-2 sm:mb-3 text-base-content">

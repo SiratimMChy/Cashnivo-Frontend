@@ -4,6 +4,7 @@ import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
 import AddTransactionForm from './AddTransactionForm';
+import VoiceQuickFill from './VoiceQuickFill';
 
 const AddTransaction = () => {
     const { user } = useContext(AuthContext);
@@ -67,11 +68,8 @@ const AddTransaction = () => {
             await axiosInstance.post('/transactions', { ...formData, amount, email: user.email, createdAt: new Date().toISOString() });
             toast.success('Transaction saved successfully!');
             navigate("/dashboard/dashboardhome");
-        } catch {
-            toast.error('Unable to save transaction.');
-        }
+        } catch { toast.error('Unable to save transaction.'); }
     };
-
     if (!user) return (
         <div className="min-h-screen bg-base-100 px-4 py-8">
             <div className="max-w-3xl mx-auto rounded-3xl border border-base-content/10 bg-base-200 p-8 text-center shadow-sm">
@@ -83,13 +81,14 @@ const AddTransaction = () => {
     );
 
     return (
-        <div className="min-h-screen bg-base-100 px-4 py-8 lg:px-10">
+        <div className="min-h-screen bg-base-100 px-4 py-6 lg:px-10">
             <div className="max-w-4xl mx-auto">
-                <div className="mb-6 sm:mb-8">
+                <div className="mb-4 sm:mb-5">
                     <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold text-blue-600">Cashnivo</p>
-                    <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Add Transaction</h1>
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-base-content mt-1">Add Transaction</h1>
                     <p className="text-xs sm:text-base text-base-content/70 mt-1.5">Record a new expense or income and keep your budget up to date.</p>
                 </div>
+                <VoiceQuickFill categories={categories} onFill={(parsed) => setFormData(prev => ({ ...prev, ...parsed }))} />
                 <AddTransactionForm formData={formData} handleTypeChange={handleTypeChange} handleChange={handleChange} handleSubmit={handleSubmit} loadingCategories={loadingCategories} categoryOptions={categoryOptions} />
             </div>
         </div>

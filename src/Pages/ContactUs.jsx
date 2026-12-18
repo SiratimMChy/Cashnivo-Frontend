@@ -21,7 +21,7 @@ const ContactUs = () => {
             <div className="max-w-7xl mx-auto space-y-6 sm:space-y-10">
                 <div className="text-center">
                     <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] text-blue-600 font-bold">Cashnivo</p>
-                    <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-2">Contact Us</h1>
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-base-content mt-2">Contact Us</h1>
                     <p className="mt-2 sm:mt-4 text-xs sm:text-base text-base-content/70 max-w-2xl mx-auto">
                         Have a question or need support? Send us a message and our team will respond as soon as possible.
                     </p>

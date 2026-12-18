@@ -3,7 +3,7 @@ import { AuthContext } from "../../Provider/AuthProvider";
 import axios from "axios";
 import axiosInstance from "../../api/axiosInstance";
 import { toast } from "react-toastify";
-import { Calendar, Sparkles, ThumbsUp, TrendingUp } from "lucide-react";
+import { Calendar, ChevronDown, Sparkles, ThumbsUp, TrendingUp } from "lucide-react";
 import FinancialSummary from "./components/FinancialSummary";
 import FinancialHealthCard from "./components/FinancialHealthCard";
 import InsightsActions from "./components/InsightsActions";
@@ -56,13 +56,8 @@ const DashboardHome = () => {
         <div className="min-h-screen bg-base-100 px-3 py-6 sm:px-6 lg:px-10">
             <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6 animate-pulse">
                 <div className="h-10 bg-base-200 rounded w-1/3"></div>
-                <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 sm:gap-4">
-                    {[...Array(4)].map((_, i) => <div key={i} className="card bg-base-200 border border-base-content/10 p-5 h-32"></div>)}
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                    <div className="lg:col-span-2 card bg-base-200 border border-base-content/10 p-6 h-80"></div>
-                    <div className="card bg-base-200 border border-base-content/10 p-6 h-80"></div>
-                </div>
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-3 sm:gap-4">{[...Array(4)].map((_, i) => <div key={i} className="card bg-base-200 border border-base-content/10 p-5 h-32"></div>)}</div>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-4"><div className="lg:col-span-2 card bg-base-200 border border-base-content/10 p-6 h-80"></div><div className="card bg-base-200 border border-base-content/10 p-6 h-80"></div></div>
             </div>
         </div>
     );
@@ -73,16 +68,22 @@ const DashboardHome = () => {
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
                         <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Cashnivo</p>
-                        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Dashboard</h1>
+                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-base-content mt-1">Dashboard</h1>
                         <p className="mt-1.5 text-xs sm:text-base text-base-content/60">
                             Welcome back, <span className="font-semibold text-base-content">{user?.displayName || 'User'}</span>!
                         </p>
                     </div>
-                    <div className="flex items-center gap-2 bg-base-200 border border-base-content/10 rounded-xl px-3 py-2 self-start sm:self-auto">
-                        <Calendar size={15} className="text-blue-600 shrink-0" />
-                        <select value={timeRange} onChange={(e) => setTimeRange(e.target.value)} className="bg-transparent text-xs sm:text-sm font-semibold text-base-content focus:outline-none cursor-pointer" aria-label="Dashboard time range">
-                            {TIME_RANGES.map(r => <option key={r.value} value={r.value} className="bg-base-100 text-base-content">{r.label}</option>)}
-                        </select>
+                    <div className="dropdown dropdown-start sm:dropdown-end self-start sm:self-auto shrink-0">
+                        <div tabIndex={0} role="button" className="flex items-center gap-2 bg-base-200 border border-base-content/15 hover:border-blue-500/40 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-base-content cursor-pointer transition-colors whitespace-nowrap">
+                            <Calendar size={15} className="text-blue-600 shrink-0" />
+                            <span>{rangeLabel}</span>
+                            <ChevronDown size={14} className="text-base-content/60 shrink-0" />
+                        </div>
+                        <ul tabIndex={0} className="dropdown-content z-30 menu p-1.5 shadow-xl bg-base-100 border border-base-content/15 rounded-xl w-44 mt-1.5">
+                            {TIME_RANGES.map(r => (
+                                <li key={r.value}><button type="button" onClick={() => { setTimeRange(r.value); document.activeElement?.blur(); }} className={`rounded-lg text-xs font-semibold ${timeRange === r.value ? 'bg-linear-to-r from-blue-600 to-cyan-600 text-white' : 'text-base-content hover:bg-base-200'}`}>{r.label}</button></li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
                 <FinancialSummary stats={computed.stats} monthlyData={computed.monthlyData} categoryData={computed.categoryData} fmt={fmt} transactions={computed.filteredTransactions} rangeLabel={rangeLabel} />

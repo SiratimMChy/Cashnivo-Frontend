@@ -6,7 +6,7 @@ const PreviewOverviewCard = ({ monthlyData, currentMonthStats, isDark, fmt, fmtA
         { label: 'Current Balance', value: fmt(currentMonthStats?.balance || 0), icon: <Wallet size={24} className="text-white" />, iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600', valueClass: (currentMonthStats?.balance || 0) >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-500 dark:text-red-400' },
         { label: 'Month Income', value: fmt(currentMonthStats?.totalIncome || 0), icon: <TrendingUp size={24} className="text-white" />, iconBg: 'bg-linear-to-br from-green-600 to-teal-600', valueClass: 'text-green-600 dark:text-green-400' },
         { label: 'Month Expense', value: fmt(currentMonthStats?.totalExpense || 0), icon: <TrendingDown size={24} className="text-white" />, iconBg: 'bg-linear-to-br from-red-600 to-orange-600', valueClass: 'text-red-500 dark:text-red-400' },
-        { label: 'Savings Rate', value: `${(currentMonthStats?.totalIncome || 0) > 0 ? Math.round(((currentMonthStats?.balance || 0) / (currentMonthStats?.totalIncome || 1)) * 100) : 0}%`, icon: <Target size={24} className="text-white" />, iconBg: 'bg-linear-to-br from-purple-600 to-pink-600', valueClass: 'text-purple-600 dark:text-purple-400' },
+        { label: 'Savings Rate', value: `${(currentMonthStats?.totalIncome || 0) > 0 ? Math.round(((currentMonthStats?.balance || 0) / (currentMonthStats?.totalIncome || 1)) * 100) : 0}%`, icon: <Target size={24} className="text-white" />, iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600', valueClass: 'text-blue-600 dark:text-blue-400' },
     ];
 
     return (

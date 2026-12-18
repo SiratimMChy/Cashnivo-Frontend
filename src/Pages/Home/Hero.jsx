@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Users, ArrowLeftRight, Tags } from 'lucide-react';
 import { useEffect, useState, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
@@ -9,10 +9,11 @@ const formatNum = n =>
 
 const Hero = () => {
     const { user } = useContext(AuthContext);
+    const [loadingStats, setLoadingStats] = useState(true);
     const [stats, setStats] = useState([
-        { label: 'Active Users', value: '—' },
-        { label: 'Transactions Logged', value: '—' },
-        { label: 'Custom Categories', value: '—' },
+        { label: 'Active Users', value: '—', icon: Users, iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
+        { label: 'Transactions Logged', value: '—', icon: ArrowLeftRight, iconBg: 'bg-linear-to-br from-green-600 to-teal-600' },
+        { label: 'Custom Categories', value: '—', icon: Tags, iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
     ]);
 
     useEffect(() => {
@@ -20,15 +21,14 @@ const Hero = () => {
             .then(res => {
                 const { users, transactions, categories } = res.data;
                 setStats([
-                    { label: 'Active Users', value: formatNum(users) },
-                    { label: 'Transactions Logged', value: formatNum(transactions) },
-                    { label: 'Custom Categories', value: formatNum(categories) },
+                    { label: 'Active Users', value: formatNum(users), icon: Users, iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
+                    { label: 'Transactions Logged', value: formatNum(transactions), icon: ArrowLeftRight, iconBg: 'bg-linear-to-br from-green-600 to-teal-600' },
+                    { label: 'Custom Categories', value: formatNum(categories), icon: Tags, iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
                 ]);
             })
-            // .catch(err => console.error(err));
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => setLoadingStats(false));
     }, []);
-
     return (
         <section className="relative overflow-hidden bg-base-100 min-h-0 sm:min-h-screen flex flex-col justify-center px-4 py-8 sm:py-20 lg:px-10">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
@@ -69,20 +69,26 @@ const Hero = () => {
                     </Link>
                 </div>
 
-                <div className="flex flex-row justify-center gap-1.5 sm:gap-4 mb-6 sm:mb-16 px-1 sm:px-0">
-                    {stats.map((stat, i) => (
-                        <div
-                            key={i}
-                            className="flex-1 sm:flex-initial sm:w-72 bg-base-100 rounded-lg border border-base-content/10 shadow-sm px-1.5 py-2.5 sm:px-8 sm:py-4 text-center"
-                        >
-                            <p className="text-base sm:text-2xl font-extrabold bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                                {stat.value}
-                            </p>
-                            <p className="text-[9px] sm:text-xs text-base-content/60 font-semibold mt-0.5 sm:mt-1 uppercase tracking-tight sm:tracking-widest leading-tight">
-                                {stat.label}
-                            </p>
-                        </div>
-                    ))}
+                <div className="flex flex-row justify-center gap-2 sm:gap-4 mb-6 sm:mb-16 px-1 sm:px-0">
+                    {stats.map((stat, i) => {
+                        const Icon = stat.icon;
+                        return (
+                            <div
+                                key={i}
+                                className="flex-1 sm:flex-initial sm:w-64 bg-base-200/60 dark:bg-base-200/40 backdrop-blur-md rounded-xl border border-base-content/10 hover:border-blue-500/30 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 px-2 py-3 sm:px-6 sm:py-5 text-center"
+                            >
+                                <div className={`hidden sm:flex w-10 h-10 rounded-xl ${stat.iconBg} text-white shadow-sm items-center justify-center mx-auto mb-3`}>
+                                    <Icon size={18} />
+                                </div>
+                                {loadingStats
+                                    ? <div className="h-6 sm:h-8 w-12 sm:w-16 mx-auto rounded bg-base-300 animate-pulse" />
+                                    : <p className="text-base sm:text-2xl font-extrabold bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">{stat.value}</p>}
+                                <p className="text-[9px] sm:text-xs text-base-content/60 font-semibold mt-1 uppercase tracking-tight sm:tracking-widest leading-tight">
+                                    {stat.label}
+                                </p>
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </section>

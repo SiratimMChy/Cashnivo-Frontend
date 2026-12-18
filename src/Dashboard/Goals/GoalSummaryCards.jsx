@@ -7,8 +7,8 @@ const GoalSummaryCards = ({ goals, fmt }) => {
 
     const items = [
         { label: 'Total Saved', value: fmt(totalSaved), icon: <PiggyBank size={18} className="text-white" />, bg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
-        { label: 'Total Target', value: fmt(totalTarget), icon: <Target size={18} className="text-white" />, bg: 'bg-linear-to-br from-purple-600 to-pink-600' },
-        { label: 'Active Goals', value: goals.length - completedCount, icon: <TrendingUp size={18} className="text-white" />, bg: 'bg-linear-to-br from-amber-500 to-orange-600' },
+        { label: 'Total Target', value: fmt(totalTarget), icon: <Target size={18} className="text-white" />, bg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
+        { label: 'Active Goals', value: goals.length - completedCount, icon: <TrendingUp size={18} className="text-white" />, bg: 'bg-linear-to-br from-blue-600 to-cyan-600' },
         { label: 'Completed', value: completedCount, icon: <CheckCircle2 size={18} className="text-white" />, bg: 'bg-linear-to-br from-green-600 to-teal-600' },
     ];
 

@@ -30,10 +30,10 @@ const ExpenseBreakdownCard = ({ transactions, categoryData, COLORS, fmt }) => {
                         {timeFilter === 'current' ? 'Current Month' : timeFilter === 'last2' ? 'Last 2 Months' : 'All Time'}
                         <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
                     </div>
-                    <ul tabIndex={0} className="dropdown-content z-[1] menu p-2 shadow-lg bg-base-100 dark:bg-base-200 border border-base-content/10 rounded-box w-36 mt-2 text-xs">
-                        <li><a className={timeFilter === 'current' ? 'active font-semibold' : ''} onClick={() => { setTimeFilter('current'); document.activeElement.blur(); }}>Current Month</a></li>
-                        <li><a className={timeFilter === 'last2' ? 'active font-semibold' : ''} onClick={() => { setTimeFilter('last2'); document.activeElement.blur(); }}>Last 2 Months</a></li>
-                        <li><a className={timeFilter === 'all' ? 'active font-semibold' : ''} onClick={() => { setTimeFilter('all'); document.activeElement.blur(); }}>All Time</a></li>
+                    <ul tabIndex={0} className="dropdown-content z-30 menu p-1.5 shadow-xl bg-base-100 border border-base-content/15 rounded-xl w-40 mt-1.5 text-xs">
+                        {[{ v: 'current', l: 'Current Month' }, { v: 'last2', l: 'Last 2 Months' }, { v: 'all', l: 'All Time' }].map(opt => (
+                            <li key={opt.v}><button type="button" onClick={() => { setTimeFilter(opt.v); document.activeElement?.blur(); }} className={`rounded-lg text-xs font-semibold ${timeFilter === opt.v ? 'bg-linear-to-r from-blue-600 to-cyan-600 text-white' : 'text-base-content hover:bg-base-200'}`}>{opt.l}</button></li>
+                        ))}
                     </ul>
                 </div>
             </div>

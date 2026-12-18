@@ -2,11 +2,12 @@ import { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../../Provider/AuthProvider';
 import axiosInstance from '../../api/axiosInstance';
 import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
+import { confirmDelete } from '../../utils/confirmDelete';
 import { PiggyBank, Plus } from 'lucide-react';
 import GoalCard from './GoalCard';
 import GoalSummaryCards from './GoalSummaryCards';
 import { GoalFormModal, DepositModal } from './GoalModals';
+import PageLoader from '../../Components/PageLoader/PageLoader';
 
 const SavingsGoals = () => {
     const { user, fmt } = useContext(AuthContext);
@@ -56,21 +57,21 @@ const SavingsGoals = () => {
         } catch { toast.error('Failed to add funds.'); }
     };
     const handleDelete = (id) => {
-        Swal.fire({ title: 'Are you sure?', text: "This savings goal will be removed.", icon: 'warning', showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#6b7280', confirmButtonText: 'Yes, delete it!' })
+        confirmDelete("This savings goal will be removed.")
             .then(async (result) => {
                 if (!result.isConfirmed) return;
                 try { await axiosInstance.delete(`/goals/${id}`); toast.success('Savings goal deleted.'); setRefreshKey(prev => prev + 1); }
                 catch { toast.error('Failed to delete goal.'); }
             });
     };
-    if (loading) return <div className="min-h-screen bg-base-100 p-6 flex justify-center items-center"><span className="loading loading-spinner loading-lg text-blue-600"></span></div>;
+    if (loading) return <PageLoader message="Loading savings goals..." />;
     return (
         <div className="min-h-screen bg-base-100 px-4 py-8 lg:px-10">
             <div className="max-w-6xl mx-auto space-y-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold bg-linear-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">Cashnivo</p>
-                        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Savings Goals</h1>
+                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-base-content mt-1">Savings Goals</h1>
                         <p className="text-xs sm:text-base text-base-content/70 mt-1.5">Set targets, add funds, and track your financial milestones.</p>
                     </div>
                     <button onClick={() => handleOpenModal()} className="btn bg-gradient-to-r from-blue-600 to-cyan-600 text-white border-none shadow-md rounded-lg"><Plus size={18} /> Add Goal</button>

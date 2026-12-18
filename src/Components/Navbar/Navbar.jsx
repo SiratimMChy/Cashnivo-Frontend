@@ -38,8 +38,8 @@ const Navbar = () => {
     }, []);
 
     const handleSignOut = () => {
+        navigate("/");
         signOut(auth);
-        navigate("/login");
         toast.success("Successfully logged out!");
     };
 

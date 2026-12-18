@@ -1,12 +1,13 @@
 import { useState, useEffect, useContext } from 'react';
 import axiosInstance from '../../api/axiosInstance';
-import Swal from 'sweetalert2';
+import { confirmDelete } from '../../utils/confirmDelete';
 import { toast } from 'react-toastify';
 import { AuthContext } from '../../Provider/AuthProvider';
 import { Plus, Target } from 'lucide-react';
 import BudgetCard from './BudgetCard';
 import BudgetModal from './BudgetModal';
 import { calculateSpent } from './budgetUtils';
+import PageLoader from '../../Components/PageLoader/PageLoader';
 
 const Budgets = () => {
     const { user, fmt } = useContext(AuthContext);
@@ -59,20 +60,20 @@ const Budgets = () => {
         } catch { toast.error('Failed to save budget.'); }
     };
     const handleDelete = (id) => {
-        Swal.fire({ title: 'Are you sure?', text: "You won't be able to revert this!", icon: 'warning', showCancelButton: true, confirmButtonColor: '#3085d6', cancelButtonColor: '#d33', confirmButtonText: 'Yes, delete it!' }).then(async (result) => {
+        confirmDelete("You won't be able to revert this!").then(async (result) => {
             if (!result.isConfirmed) return;
             try { await axiosInstance.delete(`/budgets/${id}`); toast.success('Budget deleted!'); setRefreshKey(prev => prev + 1); }
             catch { toast.error('Failed to delete budget.'); }
         });
     };
-    if (loading) return <div className="min-h-screen bg-base-100 p-6 flex justify-center items-center"><span className="loading loading-spinner loading-lg text-blue-600"></span></div>;
+    if (loading) return <PageLoader message="Loading budgets..." />;
     return (
         <div className="min-h-screen bg-base-100 px-4 py-8 lg:px-10">
             <div className="max-w-6xl mx-auto space-y-6">
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
                         <p className="text-[11px] sm:text-xs md:text-sm uppercase tracking-[0.25em] font-extrabold text-blue-600">Cashnivo</p>
-                        <h1 className="text-2xl sm:text-3xl lg:text-5xl font-extrabold text-base-content mt-1">Monthly Budgets</h1>
+                        <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-base-content mt-1">Monthly Budgets</h1>
                         <p className="text-xs sm:text-base text-base-content/70 mt-1.5">Set monthly limits for your expenses and track your progress.</p>
                     </div>
                     <button onClick={() => handleOpenModal()} className="btn bg-gradient-to-r from-blue-600 to-cyan-600 text-white border-none shadow-md rounded-lg"><Plus size={18} /> Add Budget</button>

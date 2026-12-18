@@ -26,9 +26,9 @@ const SummaryStatCards = ({ stats, savingsRate, fmt }) => {
         {
             label: 'Savings Rate', value: `${savingsRate}%`,
             icon: <Target size={20} className="text-white" />,
-            iconBg: 'bg-linear-to-br from-purple-600 to-pink-600',
+            iconBg: 'bg-linear-to-br from-blue-600 to-cyan-600',
             trend: savingsRate >= 20 ? 'up' : 'down',
-            valueClass: 'text-purple-600 dark:text-purple-400'
+            valueClass: 'text-blue-600 dark:text-blue-400'
         },
     ];
 
