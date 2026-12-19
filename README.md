@@ -1,12 +1,12 @@
-# Cashnivo - Personal Finance Tracker
+# Cashnivo — Personal Finance Tracker
 
-> Take control of your finances with a modern, intuitive, and secure expense tracking platform.
+> Stay on top of your income, daily expenses, budgets, and savings goals in one place—with built-in voice entry and an AI financial advisor.
 
 <div align="center">
 
 <img src="public/logo.png" alt="Cashnivo Logo" width="200" />
 
-**A modern, intuitive expense tracking application that helps you take control of your finances**
+**A practical, responsive personal finance app built with React, Firebase, Tailwind CSS, and Groq AI**
 
 [![React](https://img.shields.io/badge/React-19.2.5-61DAFB?style=flat&logo=react&logoColor=white)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-8.0.10-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -29,166 +29,169 @@
 
 ## 📋 Table of Contents
 
-- [About The Project](#-about-the-project)
-- [Real-World Problem & Solution](#-real-world-problem--solution)
+- [About Cashnivo](#-about-cashnivo)
+- [Problem & Solution](#-problem--solution)
 - [Key Features](#-key-features)
 - [Tech Stack](#️-tech-stack)
-- [Software Architecture](#️-software-architecture)
+- [System Architecture](#️-system-architecture)
+- [Project Structure](#-project-structure)
 - [Database Schema](#-database-schema)
 - [API Documentation](#-api-documentation)
 - [Getting Started](#-getting-started)
-- [Usage](#-usage)
 - [Deployment](#-deployment)
 - [License & Contributions](#-license--contributions)
 
 ---
 
-## 🎯 About The Project
+## 🎯 About Cashnivo
 
-**Cashnivo** is a comprehensive personal finance management application designed to help individuals track their income and expenses effortlessly. Built with modern web technologies, it provides an intuitive dashboard with real-time insights into your financial health, customizable categories, and detailed transaction history.
+**Cashnivo** is a personal finance web application built for people who want a clear picture of their money without fighting complicated spreadsheets. From logging a quick expense by voice to checking your monthly savings rate or asking an AI advisor where your budget is slipping, everything lives in a clean, mobile-friendly dashboard.
 
-### Why Choose Cashnivo?
+### What Sets It Apart
 
-- **Real-time Insights**: Instant visualization of your spending patterns and savings rate
-- **Fully Customizable**: Create and manage categories that match your unique lifestyle
-- **Data Persistence**: Cloud-based storage via Firebase and custom REST APIs ensures your data is secure and accessible anywhere
-- **Responsive Design**: A seamless and beautiful experience across desktop, tablet, and mobile devices with integrated dark mode
+- **Clarity Over Clutter**: Filter your dashboard by `This Month`, `Last 2 Months`, `Last 4 Months` (default), `Last 6 Months`, `Last 1 Year`, or `All Time`.
+- **Voice-First Quick Entry**: Speak naturally to log an expense or income—Cashnivo transcribes your voice and fills in the form automatically.
+- **Actionable Health Metrics**: A live Financial Health Score (`0–100`) summarizes your savings rate, cash flow, and month-over-month spending trend.
+- **Built for Every Screen**: Adaptive layouts and mobile-specific charts work comfortably from `320px` phones up to desktop monitors, with full Light and Dark mode support.
 
 ---
 
-## 🧠 Real-World Problem & Solution
+## 🧠 Problem & Solution
 
-### The Problem
-Managing personal finances can be chaotic. Without proper tracking, individuals struggle with:
-1. **Unstructured Spending** — Difficulty knowing exactly where money is going each month
-2. **Scattered Data** — Spreadsheets are tedious and manual tracking is prone to errors
-3. **Lack of Insights** — Hard to visualize savings rates and categorical expenses over time
+### Everyday Challenges
+1. **Manual Entry Fatigue** — Typing out every coffee, grocery run, or bill gets tedious fast, so people stop tracking.
+2. **No Big-Picture Feedback** — Raw lists of numbers don't tell you whether your financial habits are actually improving.
+3. **Rigid Tools** — Fixed categories and desktop-only tables rarely match how people spend in real life.
 
-### The Solution
-Cashnivo streamlines financial tracking:
-- **Centralized Dashboard**: A unified view of balances, total income, and expenses
-- **Interactive Visualizations**: Recharts-powered pie and bar charts break down expenses instantly
-- **Frictionless Entry**: Quick and easy transaction forms with automatic categorization
+### How Cashnivo Helps
+- **Speak or Type**: Use Voice Quick Fill powered by Groq Whisper + LLM parsing, or use the standard transaction form.
+- **Visual Breakdown**: Responsive Recharts visualizations compare income vs. expenses and highlight top spending categories.
+- **Custom Structure**: Create your own income/expense categories, set monthly category budgets, and track dedicated savings goals.
 
 ---
 
 ## ✨ Key Features
 
-### 🏠 Intelligent Dashboards
-- **Financial Summary Cards**: View current balance, total income, total expenses, and savings rate at a glance
-- **Income vs Expense Chart**: Interactive bar charts comparing monthly income against expenses
-- **Expense Breakdown Chart**: Interactive pie charts showing a clear breakdown of expenses by category
-- **Insights & Quick Actions**: Smart automated feedback and recent income overview
+### 🏠 Intelligent Dashboard
+- **Time-Range Filter**: Switch seamlessly between `This Month`, `Last 2 Months`, `Last 4 Months`, `Last 6 Months`, `Last 1 Year`, and `All Time`.
+- **Financial Health Score**: Calculates a `0–100` score based on savings rate, net cash flow, and monthly spending trends.
+- **Summary & Insights**: At-a-glance cards for total balance, income, expenses, savings rate, recent transactions, and quick actions.
+- **Responsive Charts**: Income vs. Expense bar charts and Expense Breakdown views (progress bars on compact mobile screens, donut chart on larger screens).
 
-### 📊 Budget Management
-- **Set Budgets**: Create budget limits for specific categories
-- **Progress Tracking**: Visual indicators to monitor spending against your budget limits
-- **Alerts**: Stay informed when you approach or exceed your budget
+### 🎙️ Voice-Powered Quick Fill
+- **Record & Transcribe**: Captures microphone audio via the browser `MediaRecorder` API and transcribes it using Groq's `whisper-large-v3-turbo`.
+- **Smart Field Extraction**: Parses the transcript with `openai/gpt-oss-120b` to auto-fill transaction type, amount, matching category, date, and a clean description.
 
 ### 🤖 AI Financial Advisor
-- **Context-Aware Assistance**: Chat with an AI (gpt-oss-120b) that understands your transaction history
-- **Smart Recommendations**: Get real-time budgeting advice based on your spending habits
-- **Persistent Chat**: Chat history is saved securely to the cloud and spans across sessions
-- **Full Control**: Option to instantly clear your AI chat history from the UI and database
+- **Context-Aware Guidance**: Chat with an AI advisor (`openai/gpt-oss-120b`) that reads your actual transaction context to give plain-language, practical advice.
+- **Cloud-Synced History**: Conversations persist across sessions via the backend `/chats` API, with one-click chat clearing.
 
-### 💳 Complete Transaction Lifecycle
-- **Add Transactions**: Record income and expenses with amount, date, category, and description
-- **Full CRUD Controls**: Edit and delete records with ease
-- **Smart Filtering & Pagination**: Filter by type, search through history, and browse with paginated performance
-- **Export Data**: Download your transaction history in PDF and Excel formats
+### 💳 Transactions & Exports
+- **Full CRUD**: Add, edit, and delete income or expense records with theme-matched SweetAlert2 confirmations.
+- **Search, Filter & Pagination**: Filter by record type (`All`, `Income`, `Expense`), filter by month, or search by description/category.
+- **PDF & Excel Export**: Download formatted transaction reports as `.pdf` (`jsPDF`) or `.xlsx` (`SheetJS`).
 
-### 📁 Custom Category Management
-- **Type-Specific Management**: Separate controls for income vs. expense categories
-- **System Defaults + Customization**: Start quickly with default categories, or build your own unlimited custom categories
+### 📊 Budgets & Savings Goals
+- **Category Budgets**: Set spending limits per category and track progress before overspending.
+- **Savings Goals**: Create targets (e.g., Emergency Fund), record deposits, monitor progress bars, and track deadlines.
 
-### 🔐 Security & User Profiles
-- **Firebase Authentication**: Email/Password and Google OAuth 2.0 integration
-- **Role-Based Protected Routes**: Dashboards accessible only to authenticated users
-- **User Avatars**: ImgBB integration for custom profile picture uploads
+### 📁 Categories & Security
+- **Custom Categories**: Manage separate income and expense categories alongside defaults.
+- **Auth & Profiles**: Firebase Email/Password and Google OAuth 2.0 authentication, protected dashboard routes, and ImgBB-hosted profile avatars.
+- **Light & Dark Themes**: Consistent blue-to-cyan palette with semantic status colors and a dedicated theme toggle.
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Frontend Technologies
+### Frontend
 
 | Technology | Version | Purpose |
-|-----------|---------|---------|
-| **React** | 19.2.5 | Modern UI library with latest hooks and features |
-| **Vite** | 8.0.10 | Lightning-fast build tool and dev server |
-| **React Router** | 7.15.0 | Client-side routing and protected navigation |
-| **TailwindCSS** | 4.3.0 | Utility-first CSS framework for rapid styling |
-| **DaisyUI** | 5.5.19 | Beautiful accessible component library |
-| **Recharts** | 3.8.1 | Composable charting library for data visualization |
-| **React Markdown**| 10.1.0 | Parses and renders markdown from the AI Chatbot |
-| **SweetAlert2** | 11.26.24 | Beautiful, responsive, customizable popup boxes |
-| **React Toastify**| 11.1.0 | Lightweight toast notifications |
+|---|---|---|
+| **React** | 19.2.5 | Component-based UI and state management |
+| **Vite** | 8.0.10 | Fast development server and production bundler |
+| **React Router** | 7.15.0 | Client-side routing and protected route guards |
+| **Tailwind CSS** | 4.3.0 | Utility-first styling via `@tailwindcss/vite` |
+| **DaisyUI** | 5.5.19 | Accessible UI components and Light/Dark themes |
+| **Recharts** | 3.8.1 | Interactive bar and donut/pie data visualizations |
+| **jsPDF & AutoTable** | 4.2.1 / 5.0.8 | Formatted PDF transaction report generation |
+| **SheetJS (`xlsx`)** | 0.18.5 | Excel spreadsheet export |
+| **React Markdown** | 10.1.0 | Renders formatted AI advisor responses |
+| **SweetAlert2** | 11.26.24 | Theme-matched confirmation dialogs |
+| **React Toastify** | 11.1.0 | Non-blocking toast notifications |
+| **Lucide / React Icons** | 1.14.0 / 5.6.0 | Consistent UI iconography |
 
-### Backend & Services
+### Backend & External Services
 
-| Service | Version | Purpose |
-|---------|---------|-------------|
-| **Firebase** | 12.13.0 | Authentication and high-performance hosting |
-| **Axios** | 1.16.0 | Promise-based HTTP client for API requests |
-| **Groq API** | gpt-oss-120b | Ultra-fast AI inference for the financial advisor |
-| **REST API** | Custom | Backend endpoints for data persistence |
-| **ImgBB API** | REST | Cloud storage for user profile avatars |
+| Service | Model / Version | Purpose |
+|---|---|---|
+| **Firebase** | 12.13.0 | User authentication (Email & Google OAuth) and hosting |
+| **Axios** | 1.16.0 | HTTP client with centralized API configuration |
+| **Groq AI (Chat)** | `openai/gpt-oss-120b` | AI Financial Advisor & voice text structuring |
+| **Groq AI (Audio)** | `whisper-large-v3-turbo` | Speech-to-text transcription for Voice Quick Fill |
+| **Custom REST API** | Express / MongoDB | Data persistence for transactions, budgets, goals, categories, and chats |
+| **ImgBB API** | REST | Cloud hosting for user profile pictures |
 
 ---
 
-## 💻 Software Architecture
+## 🏗️ System Architecture
 
-Cashnivo follows a robust **Component-Based Architecture** with a clear separation of concerns, built entirely on modern React patterns. The architecture is designed for scalability, maintainability, and high performance.
+Cashnivo uses a modular **Component-Based Frontend Architecture** backed by Firebase Auth, a custom REST API, and Groq AI endpoints. Feature modules are kept small and focused for readability and maintainability.
 
-### Architecture Overview
+### High-Level System Architecture
 
 ```mermaid
 graph TD
     subgraph PresentationLayer [Presentation Layer]
-        UI[React Components]
-        Styles[TailwindCSS & DaisyUI]
-        Charts[Recharts]
+        UI[React Pages & Dashboard Modules]
+        Styles[Tailwind CSS v4 & DaisyUI v5]
+        Charts[Recharts Visualizations]
+        Export[jsPDF & SheetJS Exports]
     end
 
-    subgraph StateManagement [State Management]
-        Context[React Context API]
-        Hooks[Custom Hooks]
-        Local[Local State]
+    subgraph StateLayer [State & Routing]
+        Router[React Router & PrivateRoute]
+        Context[AuthProvider Context]
+        Local[Component State & Custom Logic]
     end
 
-    subgraph BusinessLogic [Business Logic]
-        Validation[Form Validation]
-        Format[Data Formatting]
-        Math[Math Aggregation]
+    subgraph DomainLayer [Domain & Utility Layer]
+        Compute[computeDashboardData & Health Score]
+        Voice[parseVoiceTransaction & MediaRecorder]
+        Helpers[formatCurrency & confirmDelete]
     end
 
-    subgraph APIIntegration [API Integration]
-        Axios[Axios HTTP Client]
+    subgraph IntegrationLayer [API & SDK Layer]
+        Axios[axiosInstance HTTP Client]
         AuthSDK[Firebase Auth SDK]
+        GroqSDK[Groq REST Client]
     end
 
     subgraph ExternalServices [External Services]
-        Firebase[Firebase Authentication]
-        Backend[REST API]
-        ImgBB[ImgBB Cloud]
+        Firebase[(Firebase Auth)]
+        Backend[(Custom REST API & MongoDB)]
+        Groq[(Groq Whisper & gpt-oss-120b)]
+        ImgBB[(ImgBB Image Storage)]
     end
 
-    PresentationLayer --> StateManagement
-    StateManagement --> BusinessLogic
-    BusinessLogic --> APIIntegration
-    APIIntegration --> ExternalServices
-    
+    UI --> Router
     UI --> Context
-    UI --> Hooks
+    UI --> Local
     Styles -.-> UI
     Charts -.-> UI
-    Context --> Validation
-    Hooks --> Validation
-    Hooks --> Format
-    Validation --> Axios
-    Validation --> AuthSDK
-    Axios --> Backend
+    Export -.-> UI
+
+    UI --> Compute
+    UI --> Voice
+    UI --> Helpers
+
+    Context --> AuthSDK
+    Voice --> GroqSDK
+    UI --> Axios
+
     AuthSDK --> Firebase
+    Axios --> Backend
+    GroqSDK --> Groq
     UI --> ImgBB
 ```
 
@@ -196,27 +199,33 @@ graph TD
 
 ```mermaid
 graph TD
-    App[App Wrapper] --> Router[React Router]
+    App[RootLayout / App] --> Router[React Router]
     Router --> Public[Public Routes]
-    Router --> Private[Private Route Guard]
-    
-    Public --> Home[Home]
-    Public --> Auth[Login / Register]
-    
+    Router --> Private[PrivateRoute Guard]
+
+    Public --> Home[Home Landing Page]
+    Public --> Info[About / Contact / Terms]
+    Public --> Auth[Login / Register / Reset Password]
+
     Private --> DashboardLayout[Dashboard Layout]
-    DashboardLayout --> Sidebar[Sidebar / Navbar]
-    DashboardLayout --> DashboardModules[Dashboard Modules]
-    
-    DashboardModules --> DashHome[Dashboard Home]
-    DashboardModules --> AddTrans[Add Transaction]
-    DashboardModules --> TransList[Transactions List]
-    DashboardModules --> Categories[Categories Management]
-    
-    DashHome --> Summary[Financial Summary]
-    DashHome --> Recent[Recent Transactions]
+    DashboardLayout --> Sidebar[Aside & Mobile Drawer]
+    DashboardLayout --> Modules[Dashboard Modules]
+
+    Modules --> DashHome[DashboardHome]
+    Modules --> AddTrans[AddTransaction & VoiceQuickFill]
+    Modules --> TransList[Transactions, Filters & Export]
+    Modules --> Budgets[Budgets]
+    Modules --> Goals[SavingsGoals]
+    Modules --> Categories[Categories]
+    Modules --> Profile[Profile]
+    Modules --> Chatbot[AiChatbot & ChatbotWindow]
+
+    DashHome --> Summary[FinancialSummary & HealthCard]
+    DashHome --> Charts[IncomeExpenseChart & ExpenseBreakdownCard]
+    DashHome --> Recent[InsightsActions & RecentTransactions]
 ```
 
-### Key Data Flows
+### Core Data Flows
 
 #### 1. Authentication Lifecycle
 ```mermaid
@@ -225,118 +234,109 @@ sequenceDiagram
     participant Client
     participant AuthProvider
     participant Firebase
-    
-    User->>Client: Enters Credentials
-    Client->>Firebase: Validate via SDK
-    Firebase-->>Client: Session Token
-    Client->>AuthProvider: Update Global State
-    AuthProvider->>Client: Unlock Protected Routes
+
+    User->>Client: Enter credentials or click Google Sign-In
+    Client->>Firebase: Authenticate via Firebase Auth SDK
+    Firebase-->>Client: User session & token
+    Client->>AuthProvider: Sync global user state & currency formatter
+    AuthProvider->>Client: Unlock PrivateRoute dashboard pages
 ```
 
-#### 2. Transaction Management Flow
+#### 2. Voice-to-Transaction AI Flow
+```mermaid
+sequenceDiagram
+    participant User
+    participant VoiceQuickFill
+    participant GroqWhisper as Groq Whisper API
+    participant GroqLLM as Groq LLM API
+    participant Form as AddTransactionForm
+
+    User->>VoiceQuickFill: Record spoken expense/income
+    VoiceQuickFill->>GroqWhisper: POST audio blob (whisper-large-v3-turbo)
+    GroqWhisper-->>VoiceQuickFill: Transcribed text
+    VoiceQuickFill->>GroqLLM: POST text + user categories (gpt-oss-120b)
+    GroqLLM-->>VoiceQuickFill: Structured JSON (type, amount, category, date, note)
+    VoiceQuickFill->>Form: Auto-fill form fields for user review
+```
+
+#### 3. Transaction Management Flow
 ```mermaid
 sequenceDiagram
     participant User
     participant Component
-    participant Validation
-    participant API
-    participant Database
-    
-    User->>Component: Submit Transaction Form
-    Component->>Validation: Client-side Check
-    Validation-->>Component: Success
-    Component->>API: Axios POST /transactions
-    API->>Database: Insert Record
-    Database-->>API: 201 Created
-    API-->>Component: Response Data
-    Component->>User: Toast Notification & Update UI
+    participant API as axiosInstance
+    participant Database as REST API / MongoDB
+
+    User->>Component: Submit or edit transaction
+    Component->>Component: Validate inputs
+    Component->>API: POST / PUT / DELETE /transactions
+    API->>Database: Persist record
+    Database-->>API: JSON response
+    API-->>Component: Update UI & trigger toast notification
 ```
 
 ### Design Patterns Used
 
-| Pattern | Implementation | Benefits |
+| Pattern | Implementation | Benefit |
 |---|---|---|
-| **Context Provider** | `AuthProvider` encapsulates global authentication states | Eliminates prop drilling, centralized security |
-| **Higher-Order Component** | `PrivateRoute` securely wraps and protects dashboard routes | Reusable route protection |
-| **Compound Components** | Modular dashboard construction (`FinancialSummary` + `RecentTransactions`) | Improved maintainability and decoupling |
-| **Controlled Components** | Form inputs strictly bound to React local state (`useState`) | Single source of truth for form data |
+| **Context Provider** | `AuthProvider` manages auth state, user profile, and currency formatting | Eliminates prop drilling across routes |
+| **Route Guard Wrapper** | `PrivateRoute` protects all dashboard and profile pages | Centralizes access control and redirects |
+| **Modular Composition** | Small, single-purpose components (`< 100` lines per file) | Easy to read, debug, and maintain |
+| **Pure Domain Helpers** | `computeDashboardData`, `budgetUtils`, and `parseVoiceTransaction` | Separates calculations and AI parsing from JSX |
 
 ---
 
 ## 📁 Project Structure
 
-Cashnivo is a primary React + Vite application.
-
 ```text
-cashnivo/
-├── public/                  # Static assets
+c:\ExpenseTracker/
+├── public/                              # Static assets (logo, favicon, etc.)
 ├── src/
-│   ├── assets/              # Images and icons
-│   │   ├── 1.png
-│   │   ├── error-404.png
-│   │   ├── Hero.png
-│   │   └── logo.png
-│   ├── Components/          # Reusable React components
-│   │   ├── Footer/
-│   │   │   └── Footer.jsx
-│   │   └── Navbar/
-│   │       └── Navbar.jsx
-│   ├── Dashboard/           # Protected application modules
-│   │   ├── AiChatbot/
-│   │   │   └── AiChatbot.jsx
-│   │   ├── Aside/           # Sidebar navigation
-│   │   │   └── Aside.jsx
-│   │   ├── Budgets/         # Budget management module
-│   │   │   └── Budgets.jsx
-│   │   ├── DashboardHome/   # Main overview & charts
+│   ├── api/
+│   │   └── axiosInstance.js             # Pre-configured Axios client
+│   ├── assets/                          # Local images and brand assets
+│   ├── Components/
+│   │   ├── Footer/                      # Footer & link columns
+│   │   ├── Navbar/                      # Navbar, mobile menu, user menu, ThemeToggle
+│   │   └── PageLoader/                  # Shared loading indicator
+│   ├── Dashboard/
+│   │   ├── AiChatbot/                   # AiChatbot, ChatbotWindow, chatbotPrompt
+│   │   ├── Aside/                       # Sidebar, mobile drawer, navigation links
+│   │   ├── Budgets/                     # Budgets, BudgetCard, BudgetModal, budgetUtils
+│   │   ├── DashboardHome/
 │   │   │   ├── DashboardHome.jsx
-│   │   │   └── components/
-│   │   │       ├── ExpenseBreakdownCard.jsx
-│   │   │       ├── FinancialSummary.jsx
-│   │   │       ├── InsightsActions.jsx
-│   │   │       └── RecentTransactions.jsx
-│   │   ├── DashboardLayout/ # Dashboard shell wrapper
-│   │   │   └── DashboardLayout.jsx
-│   │   └── Transactions/    # Transaction records & forms
-│   │       ├── AddTransaction.jsx
-│   │       ├── ExportTransactions.jsx
-│   │       └── Transactions.jsx
-│   ├── firebase/            # Firebase SDK configuration
-│   │   └── firebase.config.js
-│   ├── Pages/               # Public and Auth pages
-│   │   ├── AboutUs.jsx      # About info
-│   │   ├── Categories.jsx   # Category management
-│   │   ├── ContactUs.jsx    # Contact info
-│   │   ├── ErrorPage.jsx    # 404 Error page
-│   │   ├── Forgetpassword.jsx # Password recovery
-│   │   ├── Login.jsx        # Authentication
-│   │   ├── Profile.jsx      # User profile management
-│   │   ├── Register.jsx     # User registration
-│   │   ├── TermsConditions.jsx # Legal terms page
-│   │   └── Home/            # Landing page components
-│   │       ├── CTABanner.jsx
-│   │       ├── DashboardPreview.jsx
-│   │       ├── Features.jsx
-│   │       ├── Hero.jsx
-│   │       ├── Home.jsx
-│   │       └── HowItWorks.jsx
-│   ├── Provider/            # React Context (AuthProvider)
-│   │   └── AuthProvider.jsx
-│   ├── RootLayout/          # Main application layout wrapper
-│   │   └── RootLayout.jsx
-│   ├── routes/              # Client-side routing logic
-│   │   ├── PrivateRoute.jsx
-│   │   └── routes.jsx
-│   ├── App.css              # App specific styles
-│   ├── App.jsx              # Main App wrapper
-│   ├── index.css            # Tailwind global styles
-│   └── main.jsx             # React entry point
-├── .env.local               # Environment variables
-├── package.json             # Frontend dependencies
-├── tailwind.config.js       # Tailwind configuration
-├── vercel.json              # Vercel deployment config
-├── vite.config.js           # Vite bundler config
-└── README.md                # Project documentation
+│   │   │   └── components/              # Summary cards, HealthCard, Charts, Insights, Recent
+│   │   ├── DashboardLayout/             # Protected dashboard shell
+│   │   ├── Goals/                       # SavingsGoals, GoalCard, GoalModals, GoalSummaryCards
+│   │   └── Transactions/                # Add/Edit/List/Filter/Export & VoiceQuickFill
+│   ├── firebase/
+│   │   └── firebase.config.js           # Firebase initialization
+│   ├── Pages/                           # Public, Auth, Categories & Profile pages
+│   │   ├── Home/                        # Hero, Features, HowItWorks, DashboardPreview, CTA
+│   │   └── components/                  # Forms & page subcomponents
+│   ├── Provider/
+│   │   └── AuthProvider.jsx             # Global authentication & formatting context
+│   ├── RootLayout/
+│   │   └── RootLayout.jsx               # Public shell wrapper
+│   ├── routes/
+│   │   ├── dashboardRoutes.jsx          # Dashboard child route definitions
+│   │   ├── PrivateRoute.jsx             # Auth route guard
+│   │   └── routes.jsx                   # Main router setup
+│   ├── utils/
+│   │   ├── confirmDelete.js             # Theme-matched SweetAlert2 confirmation helper
+│   │   └── formatCurrency.js            # Currency formatting utility
+│   ├── App.css
+│   ├── App.jsx
+│   ├── index.css                        # Tailwind v4 & DaisyUI theme styles
+│   └── main.jsx                         # Application entry point
+├── .env.local                           # Local environment secrets (not committed)
+├── eslint.config.js                     # ESLint configuration
+├── firebase.json                        # Firebase Hosting config
+├── index.html                           # HTML entry template
+├── package.json                         # Dependencies and scripts
+├── vercel.json                          # Vercel SPA rewrite rules
+├── vite.config.js                       # Vite + Tailwind plugin config
+└── README.md
 ```
 
 ---
@@ -369,14 +369,28 @@ cashnivo/
 }
 ```
 
+### Savings Goals Collection
+```json
+{
+  "_id": "ObjectId",
+  "email": "user@example.com",
+  "title": "Emergency Fund",
+  "category": "Emergency",
+  "targetAmount": 1000.00,
+  "savedAmount": 250.00,
+  "deadline": "2026-12-31",
+  "createdAt": "2026-05-16T10:30:00.000Z"
+}
+```
+
 ---
 
 ## ⚡ API Documentation
 
-Cashnivo integrates with a custom REST API. All endpoints return JSON responses.
+Cashnivo communicates with a custom REST backend returning JSON responses.
 
 | Method | Endpoint | Description | Auth |
-|--------|----------|-------------|------|
+|---|---|---|---|
 | `GET` | `/transactions?email={email}` | Fetch all transactions for a user | Yes |
 | `POST` | `/transactions` | Create a new transaction | Yes |
 | `PUT` | `/transactions/{id}` | Update an existing transaction | Yes |
@@ -386,22 +400,26 @@ Cashnivo integrates with a custom REST API. All endpoints return JSON responses.
 | `GET` | `/budgets?email={email}` | Fetch all budgets for a user | Yes |
 | `POST` | `/budgets` | Create or update a budget | Yes |
 | `DELETE` | `/budgets/{id}` | Delete a budget | Yes |
+| `GET` | `/goals?email={email}` | Fetch all savings goals for a user | Yes |
+| `POST` | `/goals` | Create a new savings goal | Yes |
+| `PUT` | `/goals/{id}` | Update goal details or add a deposit | Yes |
+| `DELETE` | `/goals/{id}` | Delete a savings goal | Yes |
 | `GET` | `/chats?email={email}` | Fetch AI chat history for a user | Yes |
-| `POST` | `/chats` | Update/Create AI chat history | Yes |
-| `DELETE` | `/chats?email={email}` | Delete AI chat history | Yes |
-| `GET` | `/stats` | Fetch overall global platform stats | No |
+| `POST` | `/chats` | Save or update AI chat history | Yes |
+| `DELETE` | `/chats?email={email}` | Clear AI chat history | Yes |
+| `GET` | `/stats` | Fetch platform summary statistics | No |
 
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
-- **Node.js** (v18.0.0 or higher)
-- **npm** (v9.0.0 or higher)
-- **Firebase Account** for Authentication
-- **ImgBB Account** for API key
+- **Node.js** `v18+` and **npm** `v9+`
+- A **Firebase** project with Email/Password and Google Auth enabled
+- A **Groq API Key** (for the AI Financial Advisor and Voice Quick Fill)
+- An **ImgBB API Key** (for profile image uploads)
 
-### Installation
+### Local Setup
 
 1. **Clone the repository**
    ```bash
@@ -414,8 +432,8 @@ Cashnivo integrates with a custom REST API. All endpoints return JSON responses.
    npm install
    ```
 
-3. **Configure Environment Variables**
-   Create a `.env.local` file in the root directory:
+3. **Configure environment variables**
+   Create a `.env.local` file in the project root:
    ```env
    VITE_FIREBASE_API_KEY=your_firebase_api_key
    VITE_FIREBASE_AUTH_DOMAIN=your_firebase_auth_domain
@@ -423,7 +441,7 @@ Cashnivo integrates with a custom REST API. All endpoints return JSON responses.
    VITE_FIREBASE_STORAGE_BUCKET=your_firebase_storage_bucket
    VITE_FIREBASE_MESSAGING_SENDER_ID=your_firebase_messaging_sender_id
    VITE_FIREBASE_APP_ID=your_firebase_app_id
-   VITE_GROQ_API_KEY=your_groq_api_key_here
+   VITE_GROQ_API_KEY=your_groq_api_key
    ```
 
 4. **Start the development server**
@@ -431,84 +449,53 @@ Cashnivo integrates with a custom REST API. All endpoints return JSON responses.
    npm run dev
    ```
 
+5. **Lint and build for production**
+   ```bash
+   npm run lint
+   npm run build
+   ```
+
 ---
 
 ## 🌐 Deployment
 
-This project is configured for seamless deployment on **Vercel** and **Firebase Hosting**.
+Cashnivo is ready to deploy on both **Firebase Hosting** and **Vercel**.
 
-### Vercel Deployment
-The project includes a `vercel.json` configuration file. Simply connect your GitHub repository to Vercel for automatic deployments with proper client-side routing.
+### Vercel
+`vercel.json` is already configured for client-side React Router rewrites. Connect your GitHub repository in the Vercel dashboard and add your `.env.local` keys in Project Settings.
 
 ### Firebase Hosting
 ```bash
-# Install Firebase CLI
 npm install -g firebase-tools
-
-# Authenticate and set project
 firebase login
-firebase init
-
-# Build and deploy
 npm run build
 firebase deploy
 ```
 
 ---
 
-## License & Contributions
+## 📄 License & Contributions
 
-Contributions make the open-source community an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+Contributions, bug reports, and feature ideas are welcome.
 
-This project is open-source and welcoming. Anyone is free to view, explore, and contribute to this repository. However, proper credit and attribution must be given to the original creator.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/your-feature`)
+3. Commit your changes (`git commit -m "Add your feature"`)
+4. Push to your branch (`git push origin feature/your-feature`)
+5. Open a Pull Request
 
-Distributed under the **MIT License**. 
+Distributed under the **MIT License**.
 
 *Copyright © 2026 Cashnivo. All rights reserved.*
-
-1. **Fork the Project**
-2. **Create your Feature Branch**
-   ```bash
-   git checkout -b feature/AmazingFeature
-   ```
-3. **Commit your Changes**
-   ```bash
-   git commit -m 'Add some AmazingFeature'
-   ```
-4. **Push to the Branch**
-   ```bash
-   git push origin feature/AmazingFeature
-   ```
-5. **Open a Pull Request**
-
-### Contribution Guidelines
-
-- Follow the existing code style and conventions
-- Write clear, descriptive commit messages
-- Update documentation for any new features
-- Add tests for new functionality when applicable
-- Ensure all tests pass before submitting PR
-- Keep pull requests focused on a single feature/fix
-
----
-## ✍️ Acknowledgments
-
-- [React Documentation](https://react.dev/) - Comprehensive React guides
-- [Vite Documentation](https://vitejs.dev/) - Fast build tool documentation
-- [Firebase Documentation](https://firebase.google.com/docs) - Authentication and hosting
-- [TailwindCSS](https://tailwindcss.com/) - Utility-first CSS framework
-- [DaisyUI](https://daisyui.com/) - Beautiful Tailwind components
-- [Lucide Icons](https://lucide.dev/) - Beautiful icon library
-- [React Router](https://reactrouter.com/) - Client-side routing
-- [Recharts](https://recharts.org/) - Data visualization library
 
 ---
 
 <div align="center">
 
-**Made by Siratim Mustakim Chowdhury**
+**Built by Siratim Mustakim Chowdhury**
 
 [![GitHub](https://img.shields.io/badge/GitHub-SiratimMChy-181717?style=flat&logo=github)](https://github.com/SiratimMChy)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Siratim%20Mustakim-0077B5?style=flat&logo=linkedin)](https://www.linkedin.com/in/siratim-mustakim-chowdhury/)
 [![Email](https://img.shields.io/badge/Email-chowdhurysiratimmustakim@gmail.com-D14836?style=flat&logo=gmail&logoColor=white)](mailto:chowdhurysiratimmustakim@gmail.com)
+
 </div>
