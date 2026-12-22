@@ -32,7 +32,7 @@ const Hero = () => {
             .finally(() => setLoadingStats(false));
     }, []);
     return (
-        <section className="relative overflow-hidden bg-base-100 min-h-0 sm:min-h-screen flex flex-col justify-center px-3.5 py-8 sm:py-16 lg:px-10">
+        <section className="relative overflow-hidden bg-base-100 px-3.5 pt-10 pb-14 max-[425px]:pt-14 max-[425px]:pb-15 lg:px-10 lg:pt-12 lg:pb-16">
             <div className="pointer-events-none absolute inset-0 overflow-hidden">
                 <div className="absolute -top-32 -right-32 w-125 h-125 rounded-full bg-blue-600/10 dark:bg-blue-400/10 blur-3xl" />
                 <div className="absolute -bottom-32 -left-32 w-100 h-100 rounded-full bg-cyan-600/10 dark:bg-cyan-400/10 blur-3xl" />
