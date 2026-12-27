@@ -1,19 +1,12 @@
 <div align="center">
 
-<img src="public/logo.png" alt="Cashnivo Logo" width="90" />
-
-# Cashnivo
+<h1><img src="public/logo.png" alt="Cashnivo Logo" width="34" /> Cashnivo</h1>
 
 **A practical personal finance tracker for managing everyday income, expenses, budgets, and savings goals.**
 
-[Live Demo](https://expensetracker-2ab95.web.app/) · [Features](#key-features) · [Architecture](#system-architecture) · [API Docs](#api-documentation) · [Setup](#getting-started)
+[Live Demo](https://expensetracker-2ab95.web.app/) · [Overview](#overview) · [Features](#key-features) · [Architecture](#system-architecture) · [API Docs](#api-documentation) · [Setup](#getting-started)
 
-[![React](https://img.shields.io/badge/React-19.2.5-2563EB?style=flat-square)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8.0.10-0891B2?style=flat-square)](https://vitejs.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-12.13.0-D97706?style=flat-square)](https://firebase.google.com/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4.3.0-0284C7?style=flat-square)](https://tailwindcss.com/)
-[![DaisyUI](https://img.shields.io/badge/DaisyUI-5.5.19-4F46E5?style=flat-square)](https://daisyui.com/)
-[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](#license-and-contributions)
+`React 19.2.5` · `Vite 8.0.10` · `Firebase 12.13.0` · `Tailwind CSS 4.3.0` · `DaisyUI 5.5.19` · `Groq AI` · [MIT License](#license-and-contributions)
 
 </div>
 
