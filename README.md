@@ -1,58 +1,34 @@
-# Cashnivo - Personal Finance Tracker
-
-> Keep track of your income, daily expenses, budgets, and savings goals in one place, with voice entry and a built-in AI money guide.
-
 <div align="center">
 
-<img src="public/logo.png" alt="Cashnivo Logo" width="200" />
+<img src="public/logo.png" alt="Cashnivo Logo" width="90" />
 
-**A simple, responsive personal finance app built with React, Firebase, Tailwind CSS, and Groq AI**
+# Cashnivo
 
-[![React](https://img.shields.io/badge/React-19.2.5-61DAFB?style=flat&logo=react&logoColor=white)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8.0.10-646CFF?style=flat&logo=vite&logoColor=white)](https://vitejs.dev/)
-[![Firebase](https://img.shields.io/badge/Firebase-12.13.0-FFCA28?style=flat&logo=firebase&logoColor=black)](https://firebase.google.com/)
-[![TailwindCSS](https://img.shields.io/badge/Tailwind-4.3.0-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
-[![DaisyUI](https://img.shields.io/badge/DaisyUI-5.5.19-5A0EF8?style=flat&logo=daisyui&logoColor=white)](https://daisyui.com/)
-[![License](https://img.shields.io/badge/License-MIT-blue.svg)](#license-and-contributions)
+**A practical personal finance tracker for managing everyday income, expenses, budgets, and savings goals.**
 
-<div align="center">
-<a href="https://expensetracker-2ab95.web.app/" target="_blank">
+[Live Demo](https://expensetracker-2ab95.web.app/) · [Features](#key-features) · [Architecture](#system-architecture) · [API Docs](#api-documentation) · [Setup](#getting-started)
 
-![Live Demo](https://img.shields.io/badge/CASHNIVO-LIVE%20DEMO-6366F1?style=for-the-badge&logo=firefox-browser&logoColor=white&labelColor=111827)
-
-</a>
-</div>
+[![React](https://img.shields.io/badge/React-19.2.5-2563EB?style=flat-square)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8.0.10-0891B2?style=flat-square)](https://vitejs.dev/)
+[![Firebase](https://img.shields.io/badge/Firebase-12.13.0-D97706?style=flat-square)](https://firebase.google.com/)
+[![TailwindCSS](https://img.shields.io/badge/Tailwind_CSS-4.3.0-0284C7?style=flat-square)](https://tailwindcss.com/)
+[![DaisyUI](https://img.shields.io/badge/DaisyUI-5.5.19-4F46E5?style=flat-square)](https://daisyui.com/)
+[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](#license-and-contributions)
 
 </div>
 
 ---
 
-## Table of Contents
+## Overview
 
-- [About Cashnivo](#about-cashnivo)
-- [Why I Built This](#why-i-built-this)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [System Architecture](#system-architecture)
-- [Project Structure](#project-structure)
-- [Database Schema](#database-schema)
-- [API Documentation](#api-documentation)
-- [Getting Started](#getting-started)
-- [Deployment](#deployment)
-- [License and Contributions](#license-and-contributions)
+**Cashnivo** helps you keep track of where your money goes without fighting messy spreadsheets. You can log transactions manually or by speaking, check your spending habits with clear charts, set monthly category budgets, track savings goals, and ask a built-in AI assistant for simple, everyday money advice.
 
----
+### Highlights
 
-## About Cashnivo
-
-**Cashnivo** is a personal finance web app made for people who want a clear view of their money without dealing with messy spreadsheets. Whether you want to log a quick expense by voice, check how much you saved this month, or ask an AI assistant where your money is going, everything sits in one clean dashboard.
-
-### What Makes It Useful
-
-- **Flexible Time Filters**: View your numbers for This Month, Last 2 Months, Last 4 Months (default), Last 6 Months, Last 1 Year, or All Time.
-- **Voice Quick Entry**: Speak naturally to add an expense or income, and let the app fill in the form for you.
-- **Financial Health Score**: Get a live score from 0 to 100 based on your savings rate, cash flow, and monthly spending trend.
-- **Works on Any Screen**: Designed to feel comfortable on small phones (`320px`), tablets, and desktops, with both Light and Dark mode.
+- **Flexible Time Filters**: Check your numbers for This Month, Last 2 Months, Last 4 Months (default), Last 6 Months, Last 1 Year, or All Time.
+- **Voice Quick Entry**: Speak naturally to record an expense or income, and let the app fill in the amount, category, and date for you.
+- **Financial Health Score**: See a live score from 0 to 100 based on your savings rate, cash flow, and monthly spending trend.
+- **Works Everywhere**: Responsive layout built for small phones (`320px`) up to desktop monitors, with Light and Dark mode support.
 
 ---
 
